@@ -14,8 +14,7 @@ jobs:
     concurrency: ant-apply     # one apply at a time
     permissions:
       id-token: write          # to request the GitHub OIDC token for Workload Identity Federation
-      contents: write          # to push the lockfile branch
-      pull-requests: write     # to open the lockfile pull request
+      contents: write          # to commit claude-lock.json to main
     env:
       ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
       ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
@@ -25,9 +24,6 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main   # the tip of main, so a queued run sees the previous run's lockfile commit
-          # A deploy key on the protect-main bypass list lets this job push the lockfile straight to main.
-          # Without the secret, checkout uses the workflow token and the job opens a pull request instead.
-          ssh-key: ${{ secrets.LOCKFILE_DEPLOY_KEY }}
       - name: Install the ant CLI
         run: |
           VERSION=2.21.0
@@ -41,23 +37,12 @@ jobs:
       - name: Apply
         # Name the resource directories, never `.`: a walk of `.` would also pick up look-alike files.
         run: ant apply --yes agents environments
-      - name: Record the updated lockfile on main
+      - name: Commit the lockfile
         if: always()   # a partial apply still records what it created
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           git diff --quiet claude-lock.json && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -am "Update claude-lock.json after apply run ${GITHUB_RUN_ID}"
-          # Lockfile-only commits don't match this workflow's paths filter, so this push starts no new apply.
-          if git push origin HEAD:main; then
-            echo "Pushed the lockfile to main." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          echo "::warning::Direct push to main was refused. Opening a pull request instead."
-          BRANCH="lockfile/run-${GITHUB_RUN_ID}"
-          git push origin "HEAD:refs/heads/$BRANCH"
-          gh pr create --base main --head "$BRANCH" \
-            --title "Update claude-lock.json (apply run ${GITHUB_RUN_ID})" \
-            --body "ant apply changed claude-lock.json. Merge this before the next apply so it tracks the new agent version."
+          git commit -am "Update claude-lock.json [skip ci]"
+          git pull --rebase   # main can move during the apply
+          git push

@@ -62,27 +62,16 @@ condition that didn't match.
 - **Settings → Secrets and variables → Actions → Variables** (these are IDs, not secrets):
   `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_FEDERATION_RULE_ID` (apply rule),
   `ANTHROPIC_PLAN_FEDERATION_RULE_ID` (plan rule).
-- **Settings → Branches:** protect `main`, require a pull request and the "Plan agents" checks.
-- **Lockfile deploy key**, so the apply job can push `claude-lock.json` straight to `main`:
-  1. On your laptop: `ssh-keygen -t ed25519 -N "" -C lockfile-bot -f lockfile_key`
-  2. **Settings → Deploy keys → Add deploy key:** title `lockfile-bot`, paste `lockfile_key.pub`, tick
-     **Allow write access**.
-  3. **Settings → Environments → agents-prod → Environment secrets:** add `LOCKFILE_DEPLOY_KEY` with the
-     contents of `lockfile_key` (the private key). Then delete both key files from your laptop.
-  4. **Settings → Rules → Rulesets → protect-main → Bypass list → Add bypass:** choose **Deploy keys**,
-     mode **Always allow**.
-
-  The key lives only in the `agents-prod` environment, so only an approved apply run can use it.
-- **Settings → Actions → General:** tick **Allow GitHub Actions to create and approve pull requests**. The
-  apply job falls back to a lockfile pull request if the direct push is refused.
+- **No branch rule that blocks the bot.** The apply job commits `claude-lock.json` straight to `main`, as in
+  Anthropic's CI guide. A ruleset that requires pull requests for every push to `main` blocks that commit.
+  The approval on `agents-prod` is the gate before anything reaches Anthropic.
 
 ## Day to day
 
 1. Edit the system prompt or config on a branch and open a PR.
 2. Read the plan in the PR's checks (job summary). It shows each field that will change.
-3. Merge, approve the `agents-prod` deployment, and CI applies it and pushes the updated
-   `claude-lock.json` to `main`. (If that push is refused, CI opens a small lockfile pull request instead:
-   merge it before the next apply.)
+3. Merge and approve the `agents-prod` deployment. CI applies it and commits the updated
+   `claude-lock.json` to `main` itself. Nothing else to do.
 
 **Rollback:** revert the commit and merge. The apply creates a new version with the old content. For an
 instant rollback without CI, pin new sessions to the previous version
