@@ -62,16 +62,16 @@ condition that didn't match.
 - **Settings → Secrets and variables → Actions → Variables** (these are IDs, not secrets):
   `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_FEDERATION_RULE_ID` (apply rule),
   `ANTHROPIC_PLAN_FEDERATION_RULE_ID` (plan rule).
-- **Settings → Branches:** protect `main`, require a pull request and the "Plan agents" checks.
-- **Settings → Actions → General:** tick **Allow GitHub Actions to create and approve pull requests**, so
-  the apply job can open the lockfile pull request.
+- **No branch rule that blocks the bot.** The apply job commits `claude-lock.json` straight to `main`, as in
+  Anthropic's CI guide. A ruleset that requires pull requests for every push to `main` blocks that commit.
+  The approval on `agents-prod` is the gate before anything reaches Anthropic.
 
 ## Day to day
 
 1. Edit the system prompt or config on a branch and open a PR.
 2. Read the plan in the PR's checks (job summary). It shows each field that will change.
-3. Merge, approve the `agents-prod` deployment, and CI applies it. If `claude-lock.json` changed, CI
-   opens a small pull request with it: merge that before the next apply.
+3. Merge and approve the `agents-prod` deployment. CI applies it and commits the updated
+   `claude-lock.json` to `main` itself. Nothing else to do.
 
 **Rollback:** revert the commit and merge. The apply creates a new version with the old content. For an
 instant rollback without CI, pin new sessions to the previous version

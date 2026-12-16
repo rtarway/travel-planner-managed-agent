@@ -14,8 +14,7 @@ jobs:
     concurrency: ant-apply     # one apply at a time
     permissions:
       id-token: write          # to request the GitHub OIDC token for Workload Identity Federation
-      contents: write          # to push the lockfile branch
-      pull-requests: write     # to open the lockfile pull request
+      contents: write          # to commit claude-lock.json to main
     env:
       ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
       ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
@@ -38,18 +37,12 @@ jobs:
       - name: Apply
         # Name the resource directories, never `.`: a walk of `.` would also pick up look-alike files.
         run: ant apply --yes agents environments
-      - name: Open a pull request with the updated lockfile
+      - name: Commit the lockfile
         if: always()   # a partial apply still records what it created
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           git diff --quiet claude-lock.json && exit 0
-          BRANCH="lockfile/run-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git switch -c "$BRANCH"
-          git commit -am "Update claude-lock.json after apply run ${GITHUB_RUN_ID}"
-          git push -u origin "$BRANCH"
-          gh pr create --base main --head "$BRANCH" \
-            --title "Update claude-lock.json (apply run ${GITHUB_RUN_ID})" \
-            --body "ant apply changed claude-lock.json. Merge this before the next apply so it tracks the new agent version."
+          git commit -am "Update claude-lock.json [skip ci]"
+          git pull --rebase   # main can move during the apply
+          git push
