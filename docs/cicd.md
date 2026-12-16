@@ -43,11 +43,17 @@ lifetime:
 
 | Rule | `subject_prefix` | Used by |
 |---|---|---|
-| apply | `repo:rtarway/travel-planner-managed-agent:environment:agents-prod` | Apply agents (merge to main) |
-| plan | `repo:rtarway/travel-planner-managed-agent:pull_request` | Plan agents (pull requests) |
+| apply | `repo:rtarway@9452704/travel-planner-managed-agent@1499480741:environment:agents-prod` | Apply agents (merge to main) |
+| plan | `repo:rtarway@9452704/travel-planner-managed-agent@1499480741:pull_request` | Plan agents (pull requests) |
 
 The apply job runs in a GitHub environment, which is why its token's subject ends in
 `environment:agents-prod` rather than `ref:refs/heads/main`.
+
+This repository's tokens use GitHub's subject format with numeric IDs
+(`repo:<owner>@<owner_id>/<repo>@<repo_id>:...`), so the rules must use that form. On the apply rule,
+don't require `event_name = push`, so a manual "Run workflow" also matches; on the plan rule, don't
+require `ref` or `event_name`. If a sign-in fails, the Workload identity page lists the attempt and the
+condition that didn't match.
 
 ### 3. GitHub settings
 
@@ -57,12 +63,15 @@ The apply job runs in a GitHub environment, which is why its token's subject end
   `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_FEDERATION_RULE_ID` (apply rule),
   `ANTHROPIC_PLAN_FEDERATION_RULE_ID` (plan rule).
 - **Settings → Branches:** protect `main`, require a pull request and the "Plan agents" checks.
+- **Settings → Actions → General:** tick **Allow GitHub Actions to create and approve pull requests**, so
+  the apply job can open the lockfile pull request.
 
 ## Day to day
 
 1. Edit the system prompt or config on a branch and open a PR.
 2. Read the plan in the PR's checks (job summary). It shows each field that will change.
-3. Merge, approve the `agents-prod` deployment, and CI applies it and commits the lockfile.
+3. Merge, approve the `agents-prod` deployment, and CI applies it. If `claude-lock.json` changed, CI
+   opens a small pull request with it: merge that before the next apply.
 
 **Rollback:** revert the commit and merge. The apply creates a new version with the old content. For an
 instant rollback without CI, pin new sessions to the previous version
