@@ -121,6 +121,9 @@ credential is on the machine, and the agent and environment IDs only work in you
 For serving the agent to other people (auth options, a thin backend on GCP, how sessions stay
 separate per user), see [docs/architecture-options.md](docs/architecture-options.md).
 
+CI/CD: pull requests print an `ant apply` plan, and merges to `main` apply it through GitHub Actions
+with Workload Identity Federation. See [docs/cicd.md](docs/cicd.md).
+
 ## 1. Sign in
 
 ```sh

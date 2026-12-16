@@ -1,0 +1,48 @@
+# Applies the agent and environment definitions to Anthropic on every merge to main.
+# Setup: docs/cicd.md. Run the first `ant apply` on your laptop and commit claude-lock.json first.
+name: Apply agents
+on:
+  push:
+    branches: [main]
+    paths: [agents/**, environments/**]   # only when a definition changes
+  workflow_dispatch: {}
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    environment: agents-prod   # protect it in GitHub: required reviewers, main only
+    concurrency: ant-apply     # one apply at a time
+    permissions:
+      id-token: write          # to request the GitHub OIDC token for Workload Identity Federation
+      contents: write          # to push the lockfile commit
+    env:
+      ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+      ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+      ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+      ANTHROPIC_IDENTITY_TOKEN_FILE: /tmp/gha-jwt
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main   # the tip of main, so a queued run sees the previous run's lockfile commit
+      - name: Install the ant CLI
+        run: |
+          VERSION=2.21.0
+          curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_linux_amd64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin ant
+      - name: Fetch GitHub OIDC token
+        run: |
+          curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
+            | jq -r .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
+      - name: Apply
+        # Name the resource directories, never `.`: a walk of `.` would also pick up look-alike files.
+        run: ant apply --yes agents environments
+      - name: Commit the lockfile
+        if: always()   # a partial apply still records what it created
+        run: |
+          git diff --quiet claude-lock.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update claude-lock.json [skip ci]"
+          git pull --rebase
+          git push
