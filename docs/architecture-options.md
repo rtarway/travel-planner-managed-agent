@@ -90,3 +90,6 @@ with Workload Identity Federation: it's the smallest amount of infrastructure th
 sign-in, per-user session ownership, and no stored secrets. Before opening it to the public, ask
 Anthropic about end-customer attribution for Managed Agents, since sessions don't take the
 user-profile header yet.
+
+For agent identity, human attribution and audit (NIST agent identity tenets), see
+[traceability-nist.md](traceability-nist.md).
