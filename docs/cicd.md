@@ -8,13 +8,12 @@ GitHub.
 ```
 feature branch ──PR──▶ "Plan agents" workflow
                          ├─ type-check chat.ts
-                         └─ ant apply --dry-run  → plan shown in the job summary
+                         └─ ant apply --dry-run --force  → plan shown in the job summary
                               │ review + merge
                               ▼
 main ──push──▶ "Apply agents" workflow (environment: agents-prod, you approve)
                  ├─ GitHub OIDC token → Anthropic short-lived token (WIF)
-                 ├─ ant apply --yes agents environments   → new agent version
-                 └─ save claude-lock.json to the agents-state branch
+                 └─ ant apply --yes --force   → new agent version
 ```
 
 Each merge that changes the agent creates a new **immutable agent version**. Sessions that are
@@ -68,8 +67,11 @@ condition that didn't match.
 
 1. Edit the system prompt or config on a branch and open a PR.
 2. Read the plan in the PR's checks (job summary). It shows each field that will change.
-3. Merge, approve the `agents-prod` deployment, and CI applies it. CI then saves the updated
-   `claude-lock.json` to the `agents-state` branch, so there is nothing else to merge.
+3. Merge, approve the `agents-prod` deployment, and CI applies it. There is nothing else to merge.
+
+**Adding a new agent or environment** is the one case that touches the lockfile. On the new branch, run
+`ant apply agents/<new file>` on your laptop once, then commit `claude-lock.json` in the same PR. CI skips
+files that aren't in the lockfile, so it can't create duplicates.
 
 **Rollback:** revert the commit and merge. The apply creates a new version with the old content. For an
 instant rollback without CI, pin new sessions to the previous version
@@ -77,15 +79,14 @@ instant rollback without CI, pin new sessions to the previous version
 
 ## Things to know
 
-- **The current lockfile lives on the `agents-state` branch**, because `main` only accepts pull requests.
-  Both workflows read it from there. The copy on `main` is the starting point: its IDs stay right, but its
-  version and hash fall behind. Don't delete `agents-state`. Before running `ant apply` on your laptop, run
-  `git fetch origin agents-state && git show FETCH_HEAD:claude-lock.json > claude-lock.json`. Prefer CI for
-  applies, because a laptop apply doesn't update that branch.
 - **One apply at a time.** The workflow uses a concurrency group, because `ant apply` can't detect two
   runs on different machines.
-- **Edits made in the Console** make the next apply stop with `refusing to apply`. Move the change into
-  the files instead. Use `--force` only after checking what it would overwrite.
+- **CI doesn't update `claude-lock.json`.** It only needs the IDs in it, which never change. The version
+  and hash fall behind, so every plan says `edited outside this config`. That is expected.
+- **Git is the source of truth.** CI uses `--force`, so the next apply overwrites fields that were edited in
+  the Console. The plan on the PR shows what will change: if it lists something the PR didn't touch, someone
+  edited the Console. If a resource is archived or deleted outside Git, `--force` creates a replacement whose
+  ID CI doesn't record, so recreate it from your laptop and commit the lockfile instead.
 - **Plan job permissions:** the plan rule's token can do whatever the service account can, so anyone who
   can push a branch to this repo could edit the workflow to apply. That's fine while only you have push
   access. With collaborators, put the plan job behind its own GitHub environment with reviewers too.

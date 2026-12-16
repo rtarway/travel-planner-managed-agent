@@ -31,17 +31,6 @@ jobs:
       ANTHROPIC_IDENTITY_TOKEN_FILE: /tmp/gha-jwt
     steps:
       - uses: actions/checkout@v5
-      - name: Load the latest lockfile
-        # CI keeps the current lockfile on the agents-state branch. Until that exists, use the copy on main.
-        run: |
-          STATUS=0
-          git ls-remote --exit-code --heads origin refs/heads/agents-state >/dev/null || STATUS=$?
-          if [ "$STATUS" -eq 0 ]; then
-            git fetch --depth=1 origin refs/heads/agents-state
-            git show FETCH_HEAD:claude-lock.json > claude-lock.json
-          elif [ "$STATUS" -ne 2 ]; then   # 2 means the branch does not exist
-            exit "$STATUS"
-          fi
       - name: Install the ant CLI
         run: |
           VERSION=2.21.0
@@ -55,7 +44,7 @@ jobs:
       - name: Plan (changes nothing)
         run: |
           set -o pipefail   # fail the job when ant fails, even though tee succeeds
-          ant apply --dry-run -v agents environments 2>&1 | tee plan.txt
+          ant apply --dry-run --force -v 2>&1 | tee plan.txt
       - name: Add the plan to the job summary
         if: always()
         run: |
