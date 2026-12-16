@@ -93,3 +93,6 @@ user-profile header yet.
 
 For agent identity, human attribution and audit (NIST agent identity tenets), see
 [traceability-nist.md](traceability-nist.md).
+
+For least-privilege, per-user access to your own MCP servers, see
+[least-privilege-mcp.md](least-privilege-mcp.md).
