@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "origin": {
+    "base_url": "https://api.anthropic.com",
+    "organization_id": "b09aa568-fefd-41cc-85a5-e04d6ad8f6c7",
+    "workspace_id": "wrkspc_01Wimith1WdF6E1KnLScK7Nn"
+  },
+  "resources": {
+    "./agents/travel-planner.md": {
+      "kind": "agent",
+      "id": "agent_01H8dERCsVH1S6t8d7Brx87v",
+      "version": "1",
+      "hash": "de721ecf2632be08f75466a9ae8c36df",
+      "stamp": "1"
+    },
+    "./environments/travel-planner.yaml": {
+      "kind": "environment",
+      "id": "env_01J22hYvgEneRsmxY7c5ZEvU",
+      "hash": "7e5fa5161a825d80a67eb898e6f723f4",
+      "stamp": "2026-12-16T20:00:14.703951Z"
+    }
+  }
+}
