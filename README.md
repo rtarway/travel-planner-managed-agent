@@ -37,6 +37,81 @@ is configuration and the prompt.
 are on, `max_content_tokens` on web fetch (set to 50,000 here, so one large page can't flood the
 context), the model, and the per-session budget.
 
+## How it works under the hood
+
+### 1. What `ant apply` does
+
+`ant apply` reads the agent and environment files, compares them with the IDs in
+`claude-lock.json`, and calls the Managed Agents API:
+
+- **First run:** `POST /v1/agents` and `POST /v1/environments` create the two resources in your
+  Anthropic workspace. Their IDs are written to `claude-lock.json`.
+- **Later runs:** if the agent file changed, it updates the agent, which creates a new **immutable
+  version** (1, 2, 3...). Old versions are kept, and sessions already running stay on the version
+  they started with.
+
+On Anthropic's side this only **stores configuration**: the prompt, model, tool settings and
+container template. No container starts, no model runs, and nothing is billed until a session starts.
+Agents and environments belong to your workspace, so only API keys or sign-ins for that workspace can
+use them.
+
+### 2. What happens when a session starts
+
+1. **`sessions.create`** (in `chat.ts`) names the agent, the environment, and any vaults. Anthropic
+   resolves the agent to its latest version (or one you pin), checks the settings, and returns a
+   session ID (`sesn_...`). The session gets its own isolated container from the environment template,
+   with its own files and network rules.
+2. **You send a message** (`user.message` event). Each event is stored in the session's event log.
+3. **Anthropic's orchestration layer runs the agent loop.** It builds the model's context (system
+   prompt, skill descriptions, the session's history), calls Claude, and runs each tool call the
+   model makes: shell and file tools in the container, web search and fetch on Anthropic's servers.
+   It records each call and result as events, then calls Claude again, until Claude replies or needs
+   you. The loop runs in Anthropic's cloud, not in the container and not on your computer.
+4. **Events stream back** to `chat.ts` over server-sent events. When the turn ends, the session
+   goes `idle` and waits for the next message. The container and history stay, so you can resume
+   later with `SESSION_ID`.
+5. **Context upkeep happens on their side:** the repeated history is prompt-cached, and older history
+   is compacted when the session nears the context limit.
+
+Billing is model tokens plus session runtime, capped here by the session `budget`.
+
+### 3. Can I give `chat.ts` to other people?
+
+Not as it is, to people outside your workspace. `chat.ts` calls the API with whatever Anthropic
+credential is on the machine, and the agent and environment IDs only work in your workspace.
+**Never ship your API key inside the client.**
+
+- **Teammates in your Anthropic organization:** give them access to the workspace in the Console.
+  They run `ant auth login` and use the same `AGENT_ID` and `ENVIRONMENT_ID`.
+- **Anyone else:** run a small backend you host. It holds your API key, signs your users in,
+  creates and streams sessions for them, and relays events. The logic in `chat.ts` moves there, and
+  users get a web or mobile chat page. The agent and environment stay the same.
+
+**What each user can personalize** (all set when their session is created):
+
+| Setting | How | Example |
+|---|---|---|
+| Preferences that persist across trips | a memory store per user, attached as a resource | home airport, dietary needs, loyalty programs, past trips |
+| Their own API keys or accounts | a vault per user (`vault_ids`) | their SerpApi key, their Google account through a Sheets MCP server |
+| Context for this trip | `initial_events`, or a `system.message` event between turns | "Home: Austin, currency USD, prefers aisle seats" |
+| Model, prompt, tools or skills | `agent` as `agent_with_overrides` (this session only) | a cheaper model for a free tier, no web fetch |
+| Spend | `budget` | $2 cap for a free tier |
+| Labels for your own tracking | `title`, `metadata` | `{"user_id": "u_123"}` |
+
+### 4. How sessions stay separate
+
+- **Each session is its own object:** its own ID, event log, conversation history, context window,
+  and container. The agent loop for a session only reads that session's events, so two sessions
+  never see each other's messages or files, even for the same user and the same agent.
+- **A client only gets the events for the session ID it streams.** `chat.ts` streams one session.
+- **Nothing is shared unless you attach it:** the same memory store, vault or file on two sessions
+  is the only way they share anything.
+- **Same user, several trips:** create one session per trip, store the IDs, and resume one by ID.
+- **Many users: access control is your job.** Anthropic checks the API key, which is workspace
+  level, not who your end users are. Your backend must keep a user-to-session mapping and only stream
+  or send to sessions that belong to the signed-in user. `metadata.user_id` on each session helps you
+  audit that.
+
 ## 1. Sign in
 
 ```sh
