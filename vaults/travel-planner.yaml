@@ -1,0 +1,3 @@
+# Credential container for API keys and MCP servers you add later.
+# Not needed for the first run. Credentials are added with `ant beta:vaults:credentials create` (see README).
+display_name: travel-planner

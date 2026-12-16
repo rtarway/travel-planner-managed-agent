@@ -1,0 +1,7 @@
+# Anthropic-hosted container for the travel planner.
+# unrestricted: travel sites can't be listed in advance, and `limited` networking
+# would also restrict web_search / web_fetch to the hosts listed here.
+name: travel-planner-env
+config:
+  type: cloud
+  networking: {type: unrestricted}
