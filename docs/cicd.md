@@ -14,7 +14,7 @@ feature branch ──PR──▶ "Plan agents" workflow
 main ──push──▶ "Apply agents" workflow (environment: agents-prod, you approve)
                  ├─ GitHub OIDC token → Anthropic short-lived token (WIF)
                  ├─ ant apply --yes agents environments   → new agent version
-                 └─ commit claude-lock.json [skip ci]
+                 └─ save claude-lock.json to the agents-state branch
 ```
 
 Each merge that changes the agent creates a new **immutable agent version**. Sessions that are
@@ -63,15 +63,13 @@ condition that didn't match.
   `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_FEDERATION_RULE_ID` (apply rule),
   `ANTHROPIC_PLAN_FEDERATION_RULE_ID` (plan rule).
 - **Settings → Branches:** protect `main`, require a pull request and the "Plan agents" checks.
-- **Settings → Actions → General:** tick **Allow GitHub Actions to create and approve pull requests**, so
-  the apply job can open the lockfile pull request.
 
 ## Day to day
 
 1. Edit the system prompt or config on a branch and open a PR.
 2. Read the plan in the PR's checks (job summary). It shows each field that will change.
-3. Merge, approve the `agents-prod` deployment, and CI applies it. If `claude-lock.json` changed, CI
-   opens a small pull request with it: merge that before the next apply.
+3. Merge, approve the `agents-prod` deployment, and CI applies it. CI then saves the updated
+   `claude-lock.json` to the `agents-state` branch, so there is nothing else to merge.
 
 **Rollback:** revert the commit and merge. The apply creates a new version with the old content. For an
 instant rollback without CI, pin new sessions to the previous version
@@ -79,6 +77,11 @@ instant rollback without CI, pin new sessions to the previous version
 
 ## Things to know
 
+- **The current lockfile lives on the `agents-state` branch**, because `main` only accepts pull requests.
+  Both workflows read it from there. The copy on `main` is the starting point: its IDs stay right, but its
+  version and hash fall behind. Don't delete `agents-state`. Before running `ant apply` on your laptop, run
+  `git fetch origin agents-state && git show FETCH_HEAD:claude-lock.json > claude-lock.json`. Prefer CI for
+  applies, because a laptop apply doesn't update that branch.
 - **One apply at a time.** The workflow uses a concurrency group, because `ant apply` can't detect two
   runs on different machines.
 - **Edits made in the Console** make the next apply stop with `refusing to apply`. Move the change into
