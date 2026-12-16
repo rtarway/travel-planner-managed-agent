@@ -9,9 +9,9 @@
     "./agents/travel-planner.md": {
       "kind": "agent",
       "id": "agent_01H8dERCsVH1S6t8d7Brx87v",
-      "version": "3",
-      "hash": "4f364a9b0385b9565c7a04688684ef5a",
-      "stamp": "3"
+      "version": "4",
+      "hash": "82604e557195a3b3818be081c63c82f5",
+      "stamp": "4"
     },
     "./environments/travel-planner.yaml": {
       "kind": "environment",
