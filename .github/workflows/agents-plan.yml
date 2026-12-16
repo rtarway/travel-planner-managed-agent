@@ -42,7 +42,10 @@ jobs:
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
             | jq -r .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
       - name: Plan (changes nothing)
-        run: ant apply --dry-run -v agents environments | tee plan.txt
+        run: |
+          set -o pipefail   # fail the job when ant fails, even though tee succeeds
+          ant apply --dry-run -v agents environments 2>&1 | tee plan.txt
       - name: Add the plan to the job summary
+        if: always()
         run: |
           { echo '### ant apply plan'; echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
