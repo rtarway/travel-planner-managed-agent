@@ -5,7 +5,7 @@
 // Optional env vars:
 //   SESSION_ID       resume an earlier trip conversation instead of starting a new one
 //   VAULT_IDS        comma-separated vault IDs (API keys / MCP credentials you add later)
-//   MAX_SESSION_USD  spend cap for a new session, in dollars (default 10)
+//   MAX_SESSION_USD  spend cap for a new session, in dollars (default 5)
 //   CONSOLE_WORKSPACE  workspace slug for the Console link (default "default")
 //
 // Type a message and press Enter at any time, even while the agent is working.
@@ -42,7 +42,7 @@ async function getSession() {
   if (process.env.SESSION_ID) {
     return client.beta.sessions.retrieve(process.env.SESSION_ID);
   }
-  const dollars = Number(process.env.MAX_SESSION_USD ?? "10");
+  const dollars = Number(process.env.MAX_SESSION_USD ?? "5");
   return client.beta.sessions.create({
     agent: AGENT_ID,
     environment_id: ENVIRONMENT_ID,

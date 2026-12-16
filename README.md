@@ -167,7 +167,10 @@ npm run chat
 - The workbook lands in `./outputs/` when it's done.
 - The client prints a Console link where you can watch every search and tool call live.
 - Resume a conversation later with `SESSION_ID=sesn_... npm run chat`.
-- Each new session has a $10 spend cap. Change it with `MAX_SESSION_USD=25`.
+- Each new session has a $5 spend cap. Change it with `MAX_SESSION_USD=10`. When a session hits it,
+  the agent pauses and the client says so.
+- The cap is per session. To cap total spend across all sessions, set a spend limit for the workspace
+  in the Claude Console (Settings, then Limits), and leave auto-reload off for prepaid credits.
 
 ## Settings you might change
 
