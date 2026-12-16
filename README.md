@@ -112,6 +112,9 @@ credential is on the machine, and the agent and environment IDs only work in you
   or send to sessions that belong to the signed-in user. `metadata.user_id` on each session helps you
   audit that.
 
+For serving the agent to other people (auth options, a thin backend on GCP, how sessions stay
+separate per user), see [docs/architecture-options.md](docs/architecture-options.md).
+
 ## 1. Sign in
 
 ```sh
