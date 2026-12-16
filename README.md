@@ -12,6 +12,12 @@ vaults/travel-planner.yaml        (optional) holds API keys / MCP credentials yo
 claude-lock.json                  written by `ant apply`; holds the IDs. Keep it next to these files.
 ```
 
+![Architecture: what runs on your computer, in Anthropic's cloud, and on the public internet](docs/architecture.svg)
+
+Only `chat.ts` runs on your computer while you chat. The agent loop, web search and fetch, the sandbox
+that builds the workbook, and your vault keys all live in Anthropic's cloud. Dashed boxes are optional
+services you can add later.
+
 ## What you write vs. what Anthropic runs
 
 With Managed Agents you don't write an agent loop. The repo holds about 270 lines, and most of it

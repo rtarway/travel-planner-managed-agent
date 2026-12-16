@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" color="#111111" viewBox="0 0 1100 600" role="img" width="1100" height="600" aria-label="Your computer runs the ant CLI and the chat client. Anthropic's cloud holds the stored agent config and runs each session: the agent loop, web search and fetch, the sandbox container and an egress proxy that adds vault keys. The public internet holds travel sites, the Open-Meteo weather API, and optional flight, hotel and MCP services added later." font-family="Figtree, system-ui, sans-serif">
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0a5cff"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e6261f"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00a05a"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d99a00"/></marker>
+<marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+</defs>
+<rect x="0" y="0" width="1100" height="600" fill="#ffffff"/>
+
+<!-- zones -->
+<rect x="20" y="40" width="260" height="540" rx="14" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>
+<rect x="320" y="40" width="480" height="540" rx="14" fill="#eaf1ff" stroke="#0a5cff" stroke-width="2"/>
+<rect x="840" y="40" width="240" height="540" rx="14" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="40" y="72" font-size="16" font-weight="800" fill="currentColor">Your computer</text>
+<text x="340" y="72" font-size="16" font-weight="800" fill="#0a5cff">Anthropic's cloud</text>
+<text x="860" y="72" font-size="16" font-weight="800" fill="currentColor">Public internet</text>
+
+<g fill="#ffffff" stroke="currentColor" stroke-width="1.5">
+<!-- your computer -->
+<rect x="40" y="110" width="220" height="70" rx="10"/>
+<rect x="40" y="250" width="220" height="100" rx="10"/>
+<rect x="40" y="440" width="220" height="70" rx="10"/>
+<!-- cloud: config -->
+<rect x="340" y="95" width="440" height="110" rx="10" fill="none" stroke-opacity=".5"/>
+<rect x="352" y="130" width="136" height="62" rx="8"/>
+<rect x="498" y="130" width="136" height="62" rx="8"/>
+<rect x="644" y="130" width="124" height="62" rx="8"/>
+<!-- cloud: session -->
+<rect x="340" y="230" width="440" height="335" rx="10" fill="none" stroke="#0a5cff" stroke-width="2"/>
+<rect x="360" y="262" width="400" height="60" rx="8"/>
+<rect x="360" y="350" width="200" height="200" rx="8"/>
+<rect x="580" y="350" width="180" height="72" rx="8"/>
+<rect x="580" y="460" width="180" height="90" rx="8"/>
+<!-- internet -->
+<rect x="860" y="120" width="200" height="80" rx="10"/>
+<rect x="860" y="262" width="200" height="60" rx="10"/>
+<rect x="860" y="372" width="200" height="60" rx="10" stroke-dasharray="5 4"/>
+<rect x="860" y="472" width="200" height="60" rx="10" stroke-dasharray="5 4"/>
+</g>
+
+<g fill="currentColor" font-size="14">
+<text x="56" y="140" font-weight="800">ant CLI</text>
+<text x="56" y="162" font-size="12.5" fill-opacity=".75">ant apply · one-time setup</text>
+
+<text x="56" y="280" font-weight="800">chat.ts</text>
+<text x="56" y="302" font-size="12.5" fill-opacity=".75">your terminal chat client</text>
+<text x="56" y="320" font-size="12.5" fill-opacity=".75">Node + Anthropic SDK</text>
+<text x="56" y="338" font-size="12.5" fill-opacity=".75">you type, approve, read</text>
+
+<text x="56" y="470" font-weight="800">./outputs/</text>
+<text x="56" y="492" font-size="12.5" fill-opacity=".75">trip-….xlsx lands here</text>
+
+<text x="352" y="118" font-size="12.5" font-weight="600" fill-opacity=".75">Stored once, versioned</text>
+<text x="364" y="156" font-weight="800">Agent</text>
+<text x="364" y="176" font-size="12" fill-opacity=".75">prompt, tools, xlsx</text>
+<text x="510" y="156" font-weight="800">Environment</text>
+<text x="510" y="176" font-size="12" fill-opacity=".75">container, open net</text>
+<text x="656" y="156" font-weight="800">Vault</text>
+<text x="656" y="176" font-size="12" fill-opacity=".75">keys, added later</text>
+
+<text x="352" y="252" font-size="12.5" font-weight="600" fill="#0a5cff">One session per trip conversation</text>
+<text x="376" y="288" font-weight="800">Agent loop · Claude Opus 5.5</text>
+<text x="376" y="308" font-size="12.5" fill-opacity=".75">plans in stages, asks questions, decides which tools to call</text>
+
+<text x="376" y="378" font-weight="800">Sandbox container</text>
+<text x="376" y="402" font-size="12.5" fill-opacity=".75">bash, read, write files</text>
+<text x="376" y="422" font-size="12.5" fill-opacity=".75">curl weather &amp; APIs</text>
+<text x="376" y="442" font-size="12.5" fill-opacity=".75">xlsx skill builds the</text>
+<text x="376" y="460" font-size="12.5" fill-opacity=".75">workbook</text>
+<text x="376" y="530" font-size="12" font-weight="600">/mnt/session/outputs</text>
+
+<text x="596" y="378" font-weight="800">Web search &amp; fetch</text>
+<text x="596" y="398" font-size="12.5" fill-opacity=".75">run on Anthropic's</text>
+<text x="596" y="414" font-size="12.5" fill-opacity=".75">servers, not the sandbox</text>
+
+<text x="596" y="488" font-weight="800">Egress proxy</text>
+<text x="596" y="508" font-size="12.5" fill-opacity=".75">swaps vault keys into</text>
+<text x="596" y="524" font-size="12.5" fill-opacity=".75">outgoing requests; the</text>
+<text x="596" y="540" font-size="12.5" fill-opacity=".75">sandbox never sees them</text>
+
+<text x="876" y="150" font-weight="800">Travel sites</text>
+<text x="876" y="170" font-size="12.5" fill-opacity=".75">airlines, hotels, venues,</text>
+<text x="876" y="186" font-size="12.5" fill-opacity=".75">events, closures, traffic</text>
+<text x="876" y="288" font-weight="800">Open-Meteo</text>
+<text x="876" y="308" font-size="12.5" fill-opacity=".75">weather, no key needed</text>
+<text x="876" y="398" font-weight="800">Flight / hotel APIs</text>
+<text x="876" y="418" font-size="12.5" fill-opacity=".75">later, with a key</text>
+<text x="876" y="498" font-weight="800">MCP servers</text>
+<text x="876" y="518" font-size="12.5" fill-opacity=".75">later, e.g. Google Sheets</text>
+</g>
+
+<!-- setup: ant -> config -->
+<path d="M260 150H352" stroke="#d99a00" stroke-width="2.5" fill="none" marker-end="url(#aa)"/>
+<text x="268" y="140" font-size="12" font-weight="600" fill="#b07d00">creates</text>
+<!-- config -> session -->
+<path d="M560 192V262" stroke="currentColor" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#ak)"/>
+<text x="568" y="226" font-size="12" fill="currentColor" fill-opacity=".75">session starts from it</text>
+
+<!-- chat <-> loop -->
+<path d="M260 282H360" stroke="#0a5cff" stroke-width="2.5" fill="none" marker-end="url(#ab)"/>
+<path d="M360 306H260" stroke="#0a5cff" stroke-width="2.5" fill="none" marker-end="url(#ab)"/>
+<text x="266" y="274" font-size="12" font-weight="600" fill="#0a5cff">messages</text>
+<text x="266" y="324" font-size="12" font-weight="600" fill="#0a5cff">event stream</text>
+
+<!-- loop -> sandbox, loop -> web -->
+<path d="M460 322V350" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#ak)"/>
+<path d="M670 322V350" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#ak)"/>
+<text x="470" y="341" font-size="12" fill="currentColor" fill-opacity=".75">tool calls</text>
+
+<!-- web -> travel sites -->
+<path d="M760 386H812V160H860" stroke="#e6261f" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+<text x="770" y="378" font-size="12" font-weight="600" fill="#e6261f">search</text>
+
+<!-- sandbox -> egress -->
+<path d="M560 505H580" stroke="#00a05a" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
+<!-- egress -> APIs -->
+<path d="M760 505H830" stroke="#00a05a" stroke-width="2.5" fill="none"/>
+<path d="M830 292V502" stroke="#00a05a" stroke-width="2.5" fill="none"/>
+<path d="M830 292H860" stroke="#00a05a" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
+<path d="M830 402H860" stroke="#00a05a" stroke-width="2.5" fill="none" stroke-dasharray="5 4" marker-end="url(#ag)"/>
+<path d="M830 502H860" stroke="#00a05a" stroke-width="2.5" fill="none" stroke-dasharray="5 4" marker-end="url(#ag)"/>
+<text x="766" y="526" font-size="12" font-weight="600" fill="#00a05a">API calls</text>
+
+<!-- outputs -> your computer -->
+<path d="M360 530H300V475H260" stroke="#0a5cff" stroke-width="2.5" fill="none" marker-end="url(#ab)"/>
+<text x="290" y="548" font-size="12" font-weight="600" fill="#0a5cff">download</text>
+</svg>
