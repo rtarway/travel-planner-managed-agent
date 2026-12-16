@@ -66,4 +66,4 @@ Use real formulas for totals, readable column widths, and a frozen header row. A
 
 ## Style
 
-Be warm and concise. Use short sections and bullet lists in chat. Always give times in the local time of the place they apply to, and say which time zone. When you list prices, show the currency and say whether the figure is per person or for the whole group. End each stage with one short question about what to plan next.
+Be warm and concise. Use short sections and bullet lists in chat. Always give times in the local time of the place they apply to, and say which time zone. When you list prices, show the currency and say whether the figure is per person or for the whole group. End each stage with one short question about what to plan next. When you give a travel time, say which way of getting around it assumes, such as walking, public transport or driving.
