@@ -66,6 +66,8 @@ condition that didn't match.
   Anthropic's CI guide. A ruleset that requires pull requests for every push to `main` blocks that commit.
   The approval on `agents-prod` is the gate before anything reaches Anthropic.
 
+Current process and why: [decisions/0001-agent-deploy-process.md](decisions/0001-agent-deploy-process.md).
+
 ## Day to day
 
 1. Edit the system prompt or config on a branch and open a PR.
