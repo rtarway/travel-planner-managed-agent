@@ -17,6 +17,10 @@ main ──push──▶ "Apply agents" workflow (environment: agents-prod, you 
                  └─ commit claude-lock.json [skip ci]
 ```
 
+**Current process:** while there is one developer, `main` accepts direct pushes as well as pull requests,
+and the `agents-prod` approval is the gate. Before others join, `main` gets protected again (option B in
+[decision 0001](decisions/0001-ci-cd-process.md), tracked in issue #8).
+
 Each merge that changes the agent creates a new **immutable agent version**. Sessions that are
 already running keep their version; new sessions get the latest (or the version you pin).
 
