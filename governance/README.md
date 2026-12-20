@@ -4,28 +4,47 @@ This folder is the experiment from the plan "Agent policy governance and control
 gateway (PEP) in front of an OAuth-protected MCP server, and keeps the policy plane (PAP) separate so that
 whoever runs the gateway can't change policy.
 
-## What runs where
+![Governance architecture: what Anthropic provides and what you bring](../docs/governance-architecture.svg)
 
-| Piece | Where | Holds | Can't do |
-|---|---|---|---|
-| Policy plane (PAP) | GitHub: `policy/policy.json`, workflow `Policy plane`, environment `policy-plane` | The signing seed `PAP_SEED` | Deploy or configure the gateway |
-| Gateway (PEP) `travel-gw` | Cloudflare Worker + 2 Durable Objects, deployed by workflow `Deploy gateway`, environment `gateway-prod` | PAP public key (compiled in), Cloudflare token | Create or change policy: it has no write path, only "accept if signed" |
-| Runtime state | Durable Object `RuntimeState` behind the gateway | Kill flags, per-user call counters, approvals | Be skipped: read on every call, never cached |
-| MCP server `travel-mcp` | Cloudflare Worker, no public URL, reached only by service binding | Mock flights, hotels, profiles, holds | Be called except through the gateway |
-| Authorization server | WorkOS AuthKit (free tier) | Users, roles, signing keys for access tokens | |
-| Partner API mock `travel-partner` | Cloudflare Worker | `PARTNER_API_KEY` | |
+## What Anthropic provides vs. what you bring
 
-```
-Managed Agents session ──(MCP + OAuth token from vault)──▶ travel-gw /mcp
-                                                           │ 1. JWT check (WorkOS JWKS: issuer, audience, expiry)
-                                                           │ 2. signed policy fresh? (heartbeat ≤ 90 s old) else deny
-                                                           │ 3. RBAC / ABAC / threshold (pure function of policy + call)
-                                                           │ 4. RuntimeState: kill, approval, limit (every call)
-                                                           ▼
-                                                      travel-mcp (service binding)
-GitHub "Policy plane" ──signed bundle + heartbeat──▶ travel-gw /policy/notify  (accepted only if signed)
-                    ──signed kill command────────▶ travel-gw /control/command
-```
+**Anthropic provides (you configure it, you don't run it):**
+
+| Piece | What it does here | You configure it in |
+|---|---|---|
+| Agent loop and model | Runs the conversation and picks tools | `agent/travel-planner-governed.md` |
+| Container | bash, files, skills. Sees only placeholders for secrets | the environment |
+| Egress proxy | Lets the container reach only `allowed_hosts`. Swaps a vault secret into requests to that secret's hosts | `agent/travel-planner-governed-env.yaml`, the vault |
+| MCP proxy | Calls your MCP server URL with the user's OAuth token from the vault, and refreshes it | `mcp_servers` in the agent, the vault |
+| Vault | Write-only store for the user's token and the partner key | Console or API |
+| Native controls | Tool on/off, `always_ask` on write tools, session budget, interrupt | agent config, session create |
+
+**You bring (Anthropic has no equivalent):**
+
+| Piece | Where | Why you need it |
+|---|---|---|
+| Policy gateway `travel-gw` (PEP) | Cloudflare Worker | Decides each tool call by end user, role, arguments and amount; fails closed without fresh signed policy |
+| Runtime state | Durable Objects inside the gateway | Kill switches, per-user limits, approval verdicts, read on every call |
+| MCP server `travel-mcp` | Cloudflare Worker, no public URL | The tools. Reached only through the gateway |
+| Authorization server | WorkOS AuthKit | Who the user is and their roles; issues the token the gateway checks |
+| Policy plane (PAP) | GitHub: `policy/policy.json` + `Policy plane` workflow | Where policy is reviewed and signed. The gateway can only verify |
+| Partner API mock `travel-partner` | Cloudflare Worker | Stands in for an outside API in the credential-injection test |
+
+In a real deployment the gateway, MCP server and identity provider would be your company's own;
+Cloudflare and WorkOS are just free stand-ins for this experiment.
+
+## Request flow
+
+1. Claude decides to call `hold_booking` for $742.
+2. Anthropic's MCP proxy sends the call to `travel-gw` with the traveler's WorkOS token.
+3. The gateway checks the token against WorkOS's keys, checks that its signed policy is fresh, applies
+   role, owner and threshold rules, then asks runtime state about kill switches, limits and approvals.
+4. Over $500 it answers "approval required". An approver approves through `/approvals`; on retry the
+   gateway forwards the call to `travel-mcp` over the service binding.
+5. Every decision is logged with user, tool, policy version, rule and trace id.
+
+Separately, anything the agent's container sends out (curl to the partner API) goes through Anthropic's
+egress proxy, which enforces `allowed_hosts` and injects `PARTNER_API_KEY`.
 
 ## Requirements mapping
 
