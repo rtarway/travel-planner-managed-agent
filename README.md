@@ -218,3 +218,16 @@ For a new provider, add one line to the prompt naming the API and its environmen
 
 For Google Sheets output, add a Google Drive/Sheets MCP server this way and change the
 "The workbook" section of the prompt to create a Sheet instead of saving an `.xlsx` file.
+
+## Watching what the agent does (observability)
+
+- **No setup:** open [Sessions](https://platform.claude.com/sessions) in the Console for every session's
+  transcript, tool calls, cost against its budget and output files. From a terminal:
+  `ant beta:sessions:events stream --session-id sesn_...`.
+- **OpenTelemetry:** add a destination under
+  [Settings → OpenTelemetry](https://platform.claude.com/settings/opentelemetry) (admin role) and Anthropic
+  sends a span for each agent turn, model request and tool call to your tool. Langfuse's free plan works well
+  for a first look. Start with **Metadata only**; **Full content** sends conversations to that provider.
+
+Setup steps, how to read a session's trace, and the gaps to plan for in an enterprise deployment:
+[docs/observability.md](docs/observability.md).
