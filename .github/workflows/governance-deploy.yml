@@ -1,0 +1,61 @@
+# Deploys the gateway (PEP), MCP server and partner mock to Cloudflare Workers.
+# This is the GATEWAY plane: it holds the Cloudflare token but no policy signing key. It can't change policy.
+# Setup: governance/README.md. Needs environment `gateway-prod` with secret CLOUDFLARE_API_TOKEN and
+# variables CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_WORKERS_SUBDOMAIN, AUTH_ISSUER (optional: AUTH_AUDIENCE, secret PARTNER_API_KEY).
+name: Deploy gateway
+on:
+  push:
+    branches: [main]
+    paths: [governance/src/**, governance/wrangler.*.jsonc, governance/policy/pap-public.jwk.json, governance/package*.json]
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: gateway-prod
+    concurrency: gateway-deploy
+    defaults: {run: {working-directory: governance}}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 22, cache: npm, cache-dependency-path: governance/package-lock.json}
+      - run: npm ci
+      - run: npm test
+      - name: Check settings
+        run: |
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do [ -n "${!v}" ] || { echo "::error::$v is not set in environment gateway-prod"; exit 1; }; done
+          [ -n "${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}" ] || { echo "::error::variable CLOUDFLARE_WORKERS_SUBDOMAIN is not set"; exit 1; }
+          [ -n "${{ vars.AUTH_ISSUER }}" ] || { echo "::error::variable AUTH_ISSUER is not set (WorkOS AuthKit domain, https://...authkit.app)"; exit 1; }
+      - name: Deploy MCP server (no public URL)
+        run: npx wrangler deploy -c wrangler.mcp.jsonc
+      - name: Deploy gateway
+        run: |
+          npx wrangler deploy -c wrangler.gateway.jsonc \
+            --var "AUTH_ISSUER:${{ vars.AUTH_ISSUER }}" \
+            --var "AUTH_AUDIENCE:${{ vars.AUTH_AUDIENCE }}" \
+            --var "POLICY_URL:${{ vars.POLICY_URL }}" \
+            --var "RESOURCE_URL:https://travel-gw.${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}.workers.dev/mcp"
+      - name: Rotate the gateway-to-MCP internal secret
+        # New random value on every deploy, set on both Workers. Nobody sees it; it is never stored in GitHub.
+        run: |
+          S=$(openssl rand -hex 32)
+          echo "::add-mask::$S"
+          printf '%s' "$S" | npx wrangler secret put GATEWAY_INTERNAL_SECRET -c wrangler.mcp.jsonc
+          printf '%s' "$S" | npx wrangler secret put GATEWAY_INTERNAL_SECRET -c wrangler.gateway.jsonc
+      - name: Deploy partner mock
+        env:
+          PARTNER_API_KEY: ${{ secrets.PARTNER_API_KEY }}
+        run: |
+          npx wrangler deploy -c wrangler.partner.jsonc
+          if [ -n "$PARTNER_API_KEY" ]; then printf '%s' "$PARTNER_API_KEY" | npx wrangler secret put PARTNER_API_KEY -c wrangler.partner.jsonc; fi
+      - name: Smoke test
+        run: |
+          GW="https://travel-gw.${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}.workers.dev"
+          curl -fsS "$GW/.well-known/oauth-protected-resource/mcp"; echo
+          curl -fsS "$GW/healthz"; echo
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$GW/mcp" -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
+          [ "$code" = 401 ] || { echo "::error::expected 401 without a token, got $code"; exit 1; }

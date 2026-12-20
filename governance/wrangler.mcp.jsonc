@@ -1,0 +1,11 @@
+// MCP server. No public URL: reachable only through the gateway's service binding.
+// Secret: GATEWAY_INTERNAL_SECRET (same value as the gateway's).
+{
+  "name": "travel-mcp",
+  "main": "src/mcp/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}

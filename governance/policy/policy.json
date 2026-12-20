@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "issued_at": "2026-12-20T00:00:00Z",
+  "default": "deny",
+  "tools": {
+    "search_flights": { "enabled": true, "roles": ["traveler", "travel-agent"] },
+    "get_hotel_rates": { "enabled": true, "roles": ["traveler", "travel-agent"] },
+    "get_traveler_profile": {
+      "enabled": true,
+      "roles": ["traveler", "travel-agent"],
+      "abac": [{ "arg": "traveler_id", "equals_claim": "sub" }]
+    },
+    "hold_booking": {
+      "enabled": true,
+      "roles": ["traveler"],
+      "abac": [{ "arg": "traveler_id", "equals_claim": "sub" }],
+      "approval": { "arg": "amount_usd", "above": 500 }
+    },
+    "cancel_booking": { "enabled": false, "roles": ["travel-agent"] }
+  },
+  "subjects": {},
+  "limits": { "calls_per_user_per_hour": 60 }
+}

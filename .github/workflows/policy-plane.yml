@@ -1,0 +1,55 @@
+# The POLICY plane (PAP). It holds the signing seed and nothing that can deploy or change the gateway.
+# - On a merge that changes policy.json: sign it and push it to every gateway at once.
+# - Run manually to: publish, keep a heartbeat going for N minutes, flip a kill switch, or print the public key.
+# Gateways refuse any policy whose heartbeat is older than its signed window (90 s), so outside a heartbeat
+# session they fail closed. Needs environment `policy-plane` with secret PAP_SEED and variable GATEWAY_URLS.
+name: Policy plane
+on:
+  push:
+    branches: [main]
+    paths: [governance/policy/policy.json]
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [heartbeat, publish, kill, unkill, pubkey]
+        default: heartbeat
+      minutes:
+        description: heartbeat only, how long to keep the gateways in sync (max 340)
+        default: "60"
+      tool:
+        description: kill/unkill only, tool name or * for all
+        default: "*"
+
+concurrency:
+  group: policy-plane-${{ github.event.inputs.action || 'publish' }}
+  cancel-in-progress: ${{ github.event.inputs.action == 'heartbeat' }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    environment: policy-plane
+    timeout-minutes: 350
+    defaults: {run: {working-directory: governance}}
+    env:
+      PAP_SEED: ${{ secrets.PAP_SEED }}
+      GATEWAY_URLS: ${{ vars.GATEWAY_URLS }}
+      ACTION: ${{ github.event.inputs.action || 'publish' }}
+      MINUTES: ${{ github.event.inputs.minutes || '60' }}
+      TOOL: ${{ github.event.inputs.tool || '*' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 22, cache: npm, cache-dependency-path: governance/package-lock.json}
+      - run: npm ci
+      - run: npm run policy:check
+      - name: Run
+        run: |
+          [ -n "$PAP_SEED" ] || { echo "::error::secret PAP_SEED is not set in environment policy-plane"; exit 1; }
+          case "$ACTION" in
+            pubkey)    npm run -s policy:pubkey ;;
+            publish)   npm run -s policy:sign -- publish ;;
+            heartbeat) m=$MINUTES; [ "$m" -le 340 ] 2>/dev/null || m=340; npm run -s policy:sign -- heartbeat "$m" ;;
+            kill)      npm run -s policy:sign -- kill "$TOOL" on ;;
+            unkill)    npm run -s policy:sign -- kill "$TOOL" off ;;
+          esac

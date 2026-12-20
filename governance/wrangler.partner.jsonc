@@ -1,0 +1,8 @@
+// Partner API mock for the credential-injection test. Secret: PARTNER_API_KEY.
+{
+  "name": "travel-partner",
+  "main": "src/partner/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}

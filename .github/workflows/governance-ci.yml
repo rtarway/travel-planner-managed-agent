@@ -1,0 +1,25 @@
+# Checks the governance experiment (gateway, MCP server, policy) on every PR and push that touches it.
+name: Governance CI
+on:
+  pull_request:
+    paths: [governance/**, .github/workflows/governance-*.yml, .github/workflows/policy-*.yml]
+  push:
+    branches: [main]
+    paths: [governance/**]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: governance}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v5
+        with: {node-version: 22, cache: npm, cache-dependency-path: governance/package-lock.json}
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Policy lint and version check
+        run: npm run policy:check
+        env:
+          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}

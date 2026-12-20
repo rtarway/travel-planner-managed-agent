@@ -1,0 +1,19 @@
+// Gateway PEP. Secrets (set by the deploy workflow, never in this file): GATEWAY_INTERNAL_SECRET.
+// Vars set at deploy time with --var: AUTH_ISSUER, RESOURCE_URL (and optional AUTH_AUDIENCE, POLICY_URL).
+{
+  "name": "travel-gw",
+  "main": "src/gateway/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "services": [{ "binding": "MCP", "service": "travel-mcp" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "POLICY", "class_name": "PolicyStore" },
+      { "name": "STATE", "class_name": "RuntimeState" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PolicyStore", "RuntimeState"] }],
+  "vars": { "APPROVER_ROLE": "travel-approver" }
+}
