@@ -1,0 +1,25 @@
+{
+  "name": "travel-governance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "policy:keygen": "tsx policy/scripts/keygen.ts",
+    "policy:sign": "tsx policy/scripts/sign.ts",
+    "policy:check": "tsx policy/scripts/check.ts",
+    "policy:pubkey": "tsx policy/scripts/pubkey.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "jose": "6.3.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "5.1.2",
+    "wrangler": "4.176.0"
+  }
+}
