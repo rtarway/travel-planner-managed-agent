@@ -187,3 +187,10 @@ describe("gateway PEP", () => {
     expect(jws.split(".")).toHaveLength(3);
   });
 });
+
+describe("status endpoint", () => {
+  it("reports policy version and freshness without a token", async () => {
+    const res = await handle(new Request("https://gw.test/status"), deps);
+    expect(await res.json()).toMatchObject({ policy_version: 1, fresh: true });
+  });
+});

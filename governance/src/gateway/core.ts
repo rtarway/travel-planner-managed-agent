@@ -79,7 +79,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     });
   }
 
-  if (req.method === "GET" && path === "/healthz") {
+  if (req.method === "GET" && (path === "/status" || path === "/healthz")) {
     const p = await deps.getPolicy();
     return json({
       policy_version: p?.bundle.version ?? null,
