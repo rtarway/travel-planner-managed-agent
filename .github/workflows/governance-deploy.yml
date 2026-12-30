@@ -55,7 +55,9 @@ jobs:
       - name: Smoke test
         run: |
           GW="https://travel-gw.${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}.workers.dev"
-          curl -fsS "$GW/.well-known/oauth-protected-resource/mcp"; echo
-          curl -fsS "$GW/healthz"; echo
+          for path in /.well-known/oauth-protected-resource/mcp /status; do
+            code=$(curl -sS -o /tmp/body -w '%{http_code}' "$GW$path"); echo "$path -> $code: $(cat /tmp/body)"
+            [ "$code" = 200 ] || { echo "::error::$path returned $code"; exit 1; }
+          done
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$GW/mcp" -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
           [ "$code" = 401 ] || { echo "::error::expected 401 without a token, got $code"; exit 1; }
