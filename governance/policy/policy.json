@@ -1,23 +1,70 @@
 {
-  "version": 1,
-  "issued_at": "2026-12-20T00:00:00Z",
+  "version": 2,
+  "issued_at": "2026-12-30T00:00:00Z",
   "default": "deny",
   "tools": {
-    "search_flights": { "enabled": true, "roles": ["traveler", "travel-agent"] },
-    "get_hotel_rates": { "enabled": true, "roles": ["traveler", "travel-agent"] },
+    "search_flights": {
+      "enabled": true,
+      "roles": [
+        "traveler",
+        "travel-agent"
+      ]
+    },
+    "get_hotel_rates": {
+      "enabled": true,
+      "roles": [
+        "traveler",
+        "travel-agent"
+      ]
+    },
     "get_traveler_profile": {
       "enabled": true,
-      "roles": ["traveler", "travel-agent"],
-      "abac": [{ "arg": "traveler_id", "equals_claim": "sub" }]
+      "roles": [
+        "traveler",
+        "travel-agent"
+      ],
+      "abac": [
+        {
+          "arg": "traveler_id",
+          "equals_claim": "sub"
+        }
+      ]
     },
     "hold_booking": {
       "enabled": true,
-      "roles": ["traveler"],
-      "abac": [{ "arg": "traveler_id", "equals_claim": "sub" }],
-      "approval": { "arg": "amount_usd", "above": 500 }
+      "roles": [
+        "traveler"
+      ],
+      "abac": [
+        {
+          "arg": "traveler_id",
+          "equals_claim": "sub"
+        }
+      ],
+      "approval": {
+        "arg": "amount_usd",
+        "above": 500
+      }
     },
-    "cancel_booking": { "enabled": false, "roles": ["travel-agent"] }
+    "cancel_booking": {
+      "enabled": false,
+      "roles": [
+        "travel-agent"
+      ]
+    }
   },
-  "subjects": {},
-  "limits": { "calls_per_user_per_hour": 60 }
+  "subjects": {
+    "user_01MB3Z5K2QAP9R5J5BNMVT19DM": [
+      "traveler"
+    ],
+    "user_01MB3Z6RGCSFFHXB2PGJM22GAP": [
+      "travel-agent"
+    ],
+    "user_01MB3Z7A0MAFM79E6EJKV5Y1SR": [
+      "travel-approver"
+    ]
+  },
+  "limits": {
+    "calls_per_user_per_hour": 60
+  }
 }

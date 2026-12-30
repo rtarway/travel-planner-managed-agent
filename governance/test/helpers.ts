@@ -4,7 +4,9 @@ import { signBundle, signHeartbeat } from "../policy/scripts/lib.js";
 import type { PolicyBundle } from "../src/policy/types.js";
 
 export function basePolicy(): PolicyBundle {
-  return JSON.parse(readFileSync(new URL("../policy/policy.json", import.meta.url), "utf8"));
+  // The live policy's rules, with a fixed version and no subject mappings, so tests don't change with each publish.
+  const live = JSON.parse(readFileSync(new URL("../policy/policy.json", import.meta.url), "utf8")) as PolicyBundle;
+  return { ...live, version: 1, subjects: {} };
 }
 
 export async function keys() {

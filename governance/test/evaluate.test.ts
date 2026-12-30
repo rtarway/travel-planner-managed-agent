@@ -39,3 +39,15 @@ describe("evaluate (structural policy, R2)", () => {
     expect(await approvalKey("u", "t", { a: 1, b: 2 })).toBe(await approvalKey("u", "t", { b: 2, a: 1 }));
   });
 });
+
+describe("live policy subjects", () => {
+  it("maps each WorkOS test user to exactly one known role", async () => {
+    const { readFileSync } = await import("node:fs");
+    const live = JSON.parse(readFileSync(new URL("../policy/policy.json", import.meta.url), "utf8"));
+    const known = new Set(["traveler", "travel-agent", "travel-approver"]);
+    for (const [sub, roles] of Object.entries(live.subjects ?? {}) as [string, string[]][]) {
+      expect(sub).toMatch(/^user_[0-9A-Z]{26}$/);
+      expect(roles.every((r) => known.has(r))).toBe(true);
+    }
+  });
+});
