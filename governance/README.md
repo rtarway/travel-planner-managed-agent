@@ -77,10 +77,14 @@ egress proxy, which enforces `allowed_hosts` and injects `PARTNER_API_KEY`.
    then My Profile → API Tokens → Create Token → template "Edit Cloudflare Workers". Note your Account ID
    (Workers & Pages overview, right side).
 2. **WorkOS**: sign up (free), enable AuthKit. Note the AuthKit domain (`https://<name>.authkit.app`).
-   Create roles `traveler`, `travel-agent`, `travel-approver` and a couple of test users with those roles.
+   Turn on CIMD and Dynamic Client Registration (Connect → Configuration), and add the Resource Indicator
+   `https://travel-gw.<subdomain>.workers.dev/mcp` as the default. Create test users. Roles are assigned in
+   `policy/policy.json` under `subjects` (WorkOS user ID → roles), so role changes are reviewed and signed in the
+   policy plane. The gateway also accepts a `roles` claim if you add one with a WorkOS JWT template.
 3. **GitHub** → this repo → Settings → Environments:
    - `gateway-prod`: secret `CLOUDFLARE_API_TOKEN`; variables `CLOUDFLARE_ACCOUNT_ID`,
-     `CLOUDFLARE_WORKERS_SUBDOMAIN` (just the name, without `.workers.dev`), `AUTH_ISSUER` (the AuthKit domain).
+     `CLOUDFLARE_WORKERS_SUBDOMAIN` (just the name, without `.workers.dev`), `AUTH_ISSUER` (the AuthKit domain),
+     `AUTH_AUDIENCE` (`https://travel-gw.<subdomain>.workers.dev/mcp`).
      Optional: secret `PARTNER_API_KEY` (any long random string) for the egress test.
    - `policy-plane`: secret `PAP_SEED` (a random string of 32+ characters, from your password manager);
      variable `GATEWAY_URLS` = `https://travel-gw.<subdomain>.workers.dev`.
