@@ -219,6 +219,14 @@ For a new provider, add one line to the prompt naming the API and its environmen
 For Google Sheets output, add a Google Drive/Sheets MCP server this way and change the
 "The workbook" section of the prompt to create a Sheet instead of saving an `.xlsx` file.
 
+## Policy governance experiment
+
+`governance/` puts a policy gateway in front of an OAuth-protected MCP server and keeps policy signing in a
+separate plane, to test enterprise controls (RBAC/ABAC, approval thresholds, kill switches, fail-closed
+policy, egress and credential injection) around Managed Agents. Setup and tests: [governance/README.md](governance/README.md).
+
+![Governance architecture](docs/governance-architecture.svg)
+
 ## Watching what the agent does (observability)
 
 - **No setup:** open [Sessions](https://platform.claude.com/sessions) in the Console for every session's
