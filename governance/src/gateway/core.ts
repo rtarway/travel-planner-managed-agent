@@ -1,7 +1,7 @@
 // Gateway PEP core: transport-independent so it can be tested without Cloudflare.
 // Stateless: policy comes from the policy store (verified, signed), runtime facts from the state service.
 // There is no route that writes policy. Kill commands and policy updates are accepted only when signed by the PAP.
-import { evaluate, visibleTools } from "../policy/evaluate.js";
+import { evaluate, rolesFor, visibleTools } from "../policy/evaluate.js";
 import { isFresh, policyErrorCode, type ActivePolicy } from "../policy/verify.js";
 import type { Principal } from "../policy/types.js";
 import type { Approval, CheckInput, CheckResult } from "./state.js";
@@ -120,7 +120,10 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (path === "/approvals" || path.startsWith("/approvals/")) {
     const who = await principalFrom(req, deps);
     if (who instanceof Response) return who;
-    if (!who.roles.includes(deps.approverRole)) return json({ error: "forbidden" }, 403);
+    // Approver role comes from the token or the signed policy's subjects, so approvals also fail closed on stale policy.
+    const current = await deps.getPolicy();
+    if (!current || !isFresh(current.heartbeat, deps.now())) return json({ error: "policy_stale" }, 503);
+    if (!rolesFor(current.bundle, who).has(deps.approverRole)) return json({ error: "forbidden" }, 403);
     if (req.method === "GET" && path === "/approvals") return json(await deps.state.pending());
     const id = path.slice("/approvals/".length);
     if (req.method === "POST" && id) {
