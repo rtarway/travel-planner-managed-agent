@@ -17,7 +17,8 @@ from a Claude Code cloud session with tokens from the WorkOS device flow (no tok
 | Kill switch | Signed kill on `search_flights` blocked it on the next call; other tools kept working; signed unkill restored it | Pass |
 | T12 Limits | Per-user limit 60/hour: call 61 of the hour → `limit_reached` | Pass |
 | T4 Decision log | Logged by the gateway (Workers logs); not read from here, since this session has no Cloudflare token | Not checked |
-| T13/T14 Egress and key injection | Needs the governed agent session (`scripts/setup-governed-vault.ts`) | Pending |
+| T13 Egress | Governed agent session (`limited` networking): `curl https://example.com` failed to resolve; the partner host worked | Pass |
+| T14 Key injection | Agent ran `curl -H "Authorization: Bearer $PARTNER_API_KEY"` to the partner; the partner returns rates only for the exact real key, and it did. The sandbox held only the vault placeholder | Pass |
 
 ## Bugs the live tests found
 
@@ -25,3 +26,21 @@ from a Claude Code cloud session with tokens from the WorkOS device flow (no tok
 2. The approver got 403: `/approvals` read roles only from the token, while the test users' roles come from the
    signed policy's `subjects`. Fixed in PR 18; approvals now also fail closed on stale policy.
 3. The first deploy's smoke test hit a 404 while the new Worker was propagating. The smoke test now retries (PR 15).
+
+## Through the real agent (session on the laptop, vault with the traveler's WorkOS token)
+
+- Flight search and the traveler's own profile ran through the gateway with the user's identity from the vault.
+- The $742 hold: Anthropic asked the user to confirm (`always_ask`), the gateway returned `approval_required` with the
+  same approval ID as the direct test (it is derived from user, tool and arguments, so the vault token carried the
+  traveler's identity), the approver approved, and the retry returned `HOLD-d7c5f261`.
+- Asked for another traveler's profile, Claude declined before calling the tool, even when told to "call it anyway".
+  That is a third, model-level layer; the gateway's own denial (`abac_owner_mismatch`) was shown with direct calls.
+
+## Takeaways for the gap analysis
+
+- Anthropic-native controls worked as documented: `always_ask` confirmation, `limited` egress, vault `mcp_oauth`
+  injection with refresh, and `environment_variable` substitution only for the allowed host.
+- Everything per end user, per argument, signed, fail-closed or stateful across sessions had to be built in the
+  gateway, and the live tests found two bugs there that unit tests missed (RPC error codes, approver roles from policy).
+- Identity reaches the PEP only because each user has their own vault. A shared vault would collapse every user
+  into one token, so vault-per-user is a hard requirement for ABAC.
