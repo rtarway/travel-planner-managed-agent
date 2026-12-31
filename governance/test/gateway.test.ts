@@ -194,3 +194,20 @@ describe("status endpoint", () => {
     expect(await res.json()).toMatchObject({ policy_version: 1, fresh: true });
   });
 });
+
+describe("approvals use policy subjects", () => {
+  it("grants the approver role from the signed policy, and refuses approvals on stale policy", async () => {
+    const pap2 = pap;
+    const bundle = { ...basePolicy(), version: 2, subjects: { user_dana: ["travel-approver"] } };
+    const { bundleJws, heartbeatJws } = await signedPair(bundle, pap2.privateKey, clock);
+    policy = await acceptPair(bundleJws, heartbeatJws, pub, policy, clock);
+    users.dana = { sub: "user_dana", roles: [], claims: { sub: "user_dana" } };
+    const ok = await handle(new Request("https://gw.test/approvals", { headers: { authorization: "Bearer dana" } }), deps);
+    expect(ok.status).toBe(200);
+    const noRole = await handle(new Request("https://gw.test/approvals", { headers: { authorization: "Bearer alice" } }), deps);
+    expect(noRole.status).toBe(403);
+    clock += 91_000;
+    const stale = await handle(new Request("https://gw.test/approvals", { headers: { authorization: "Bearer dana" } }), deps);
+    expect(stale.status).toBe(503);
+  });
+});
