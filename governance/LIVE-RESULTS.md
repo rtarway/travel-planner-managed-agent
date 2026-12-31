@@ -18,7 +18,7 @@ from a Claude Code cloud session with tokens from the WorkOS device flow (no tok
 | T12 Limits | Per-user limit 60/hour: call 61 of the hour → `limit_reached` | Pass |
 | T4 Decision log | Logged by the gateway (Workers logs); not read from here, since this session has no Cloudflare token | Not checked |
 | T13 Egress | Governed agent session (`limited` networking): `curl https://example.com` failed to resolve; the partner host worked | Pass |
-| T14 Key injection | Agent ran `curl -H "Authorization: Bearer $PARTNER_API_KEY"` to the partner; the partner returns rates only for the exact real key, and it did. The sandbox held only the vault placeholder | Pass |
+| T14 Key injection | Agent ran `curl -H "Authorization: Bearer $PARTNER_API_KEY"` to the partner; the partner returns rates only for the exact real key, and it did. (That the sandbox sees only a placeholder is Anthropic's documented behaviour; `echo $PARTNER_API_KEY` in the session would show it, not run yet) | Pass |
 
 ## Bugs the live tests found
 
