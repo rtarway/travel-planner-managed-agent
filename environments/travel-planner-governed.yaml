@@ -1,4 +1,4 @@
-# Egress rules for the governed agent (R2 egress, T13/T14). Replace <sub>.
+# Egress rules for the governed agent (R2 egress, T13/T14).
 name: travel-planner-governed-env
 config:
   type: cloud
@@ -6,5 +6,5 @@ config:
     type: limited
     allow_mcp_servers: true        # the gateway URL in the agent's mcp_servers
     allowed_hosts:
-      - travel-partner.<sub>.workers.dev   # the vault injects PARTNER_API_KEY only for this host
+      - travel-partner.rtarway.workers.dev   # the vault injects PARTNER_API_KEY only for this host
       - api.open-meteo.com
