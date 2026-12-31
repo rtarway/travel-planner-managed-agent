@@ -6,12 +6,25 @@
     "workspace_id": "wrkspc_01Wimith1WdF6E1KnLScK7Nn"
   },
   "resources": {
+    "./agents/travel-planner-governed.md": {
+      "kind": "agent",
+      "id": "agent_011hGMcN8VqZ2od1fLRBo62D",
+      "version": "1",
+      "hash": "a4d892578bf42555dc7769dd240c846f",
+      "stamp": "1"
+    },
     "./agents/travel-planner.md": {
       "kind": "agent",
       "id": "agent_01H8dERCsVH1S6t8d7Brx87v",
       "version": "4",
       "hash": "82604e557195a3b3818be081c63c82f5",
       "stamp": "4"
+    },
+    "./environments/travel-planner-governed.yaml": {
+      "kind": "environment",
+      "id": "env_01YECuFAZ5SSomCc5DWMTby6",
+      "hash": "ac90c7217e0ce5e02fd79b4648f74f3f",
+      "stamp": "2026-12-31T16:58:58.106489Z"
     },
     "./environments/travel-planner.yaml": {
       "kind": "environment",
