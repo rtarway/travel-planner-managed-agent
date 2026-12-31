@@ -12,9 +12,9 @@ whoever runs the gateway can't change policy.
 
 | Piece | What it does here | You configure it in |
 |---|---|---|
-| Agent loop and model | Runs the conversation and picks tools | `agent/travel-planner-governed.md` |
+| Agent loop and model | Runs the conversation and picks tools | `agents/travel-planner-governed.md` |
 | Container | bash, files, skills. Sees only placeholders for secrets | the environment |
-| Egress proxy | Lets the container reach only `allowed_hosts`. Swaps a vault secret into requests to that secret's hosts | `agent/travel-planner-governed-env.yaml`, the vault |
+| Egress proxy | Lets the container reach only `allowed_hosts`. Swaps a vault secret into requests to that secret's hosts | `environments/travel-planner-governed.yaml`, the vault |
 | MCP proxy | Calls your MCP server URL with the user's OAuth token from the vault, and refreshes it | `mcp_servers` in the agent, the vault |
 | Vault | Write-only store for the user's token and the partner key | Console or API |
 | Native controls | Tool on/off, `always_ask` on write tools, session budget, interrupt | agent config, session create |
@@ -91,6 +91,12 @@ egress proxy, which enforces `allowed_hosts` and injects `PARTNER_API_KEY`.
 4. Run the `Policy plane` workflow with action `pubkey`. Commit the printed key to `policy/pap-public.jwk.json`
    (until then the gateway can't verify anything and fails closed).
 5. Run `Deploy gateway`, then `Policy plane` with action `heartbeat`.
+6. Agent: merging `agents/travel-planner-governed.md` and `environments/travel-planner-governed.yaml` creates them
+   through the usual apply workflow (IDs land in `claude-lock.json`). On your laptop, `ant auth login`, then
+   `npx tsx scripts/setup-governed-vault.ts` signs a test user in and creates their vault. Start a heartbeat run, then
+   `VAULT_IDS=... AGENT_ID=... ENVIRONMENT_ID=... npm run chat`.
+
+Live results: [LIVE-RESULTS.md](LIVE-RESULTS.md).
 
 ## Tests
 
