@@ -2,7 +2,7 @@
 // Stateless: policy comes from the policy store (verified, signed), runtime facts from the state service.
 // There is no route that writes policy. Kill commands and policy updates are accepted only when signed by the PAP.
 import { evaluate, visibleTools } from "../policy/evaluate.js";
-import { isFresh, PolicyError, type ActivePolicy } from "../policy/verify.js";
+import { isFresh, policyErrorCode, type ActivePolicy } from "../policy/verify.js";
 import type { Principal } from "../policy/types.js";
 import type { Approval, CheckInput, CheckResult } from "./state.js";
 
@@ -97,7 +97,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       deps.log({ event: "policy_accepted", version: r.version });
       return json({ accepted: true, version: r.version });
     } catch (e) {
-      const code = e instanceof PolicyError ? e.code : "error";
+      const code = policyErrorCode(e);
       deps.log({ event: "policy_rejected", code });
       return json({ accepted: false, code }, 400);
     }
@@ -111,7 +111,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       deps.log({ event: "command_applied", ...r });
       return json({ applied: true, ...r });
     } catch (e) {
-      const code = e instanceof PolicyError ? e.code : "error";
+      const code = policyErrorCode(e);
       deps.log({ event: "command_rejected", code });
       return json({ applied: false, code }, 400);
     }
