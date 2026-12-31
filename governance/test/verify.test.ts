@@ -75,3 +75,13 @@ describe("seed-derived PAP key", async () => {
     expect(() => keyFromSeed("short")).toThrow();
   });
 });
+
+describe("policyErrorCode", async () => {
+  const { PolicyError, policyErrorCode } = await import("../src/policy/verify.js");
+  it("reads the code from a PolicyError and from a plain Error carrying its message", () => {
+    const e = new PolicyError("bad_signature", "signature check failed");
+    expect(policyErrorCode(e)).toBe("bad_signature");
+    expect(policyErrorCode(new Error(e.message))).toBe("bad_signature");
+    expect(policyErrorCode(new Error("boom"))).toBe("error");
+  });
+});

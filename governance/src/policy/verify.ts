@@ -11,8 +11,16 @@ export const MAX_HEARTBEAT_WINDOW_MS = 120_000;
 
 export class PolicyError extends Error {
   constructor(public code: string, message: string) {
-    super(message);
+    // The code also goes in the message: Durable Object RPC passes only the message across the boundary.
+    super(`[${code}] ${message}`);
   }
+}
+
+/** Reads a PolicyError code, also from an error that crossed an RPC boundary as a plain Error. */
+export function policyErrorCode(e: unknown): string {
+  if (e instanceof PolicyError) return e.code;
+  const m = e instanceof Error ? /^\[([a-z_]+)\]/.exec(e.message) : null;
+  return m ? m[1] : "error";
 }
 
 export async function importPapKey(jwk: JWK | string) {
