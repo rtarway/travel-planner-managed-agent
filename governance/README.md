@@ -100,24 +100,24 @@ Live results: [LIVE-RESULTS.md](LIVE-RESULTS.md).
 
 ## Tests
 
-`npm test` runs the local ones (32 tests). Live tests run once the setup is done.
+`npm test` runs the local ones (38 tests). Live runs were on 2026-12-30 and 31; details in [LIVE-RESULTS.md](LIVE-RESULTS.md).
 
-| Test | What | Where |
-|---|---|---|
-| T1 | MCP compliance: initialize, tools/list, tools/call through the gateway | local + live (MCP Inspector, then the agent) |
-| T2 | 401 with RFC 9728 `resource_metadata` challenge; forged token refused | local + live smoke test |
-| T3 | OAuth: agent's vault token accepted; expired token refused; WorkOS refresh | live |
-| T4 | Decision log ties user (`sub`), tool, policy version, rule and trace id | local + live (Worker logs) |
-| T5 | Unlisted tool denied (default deny) | local |
-| T6 | RBAC: role filters tools/list and calls | local + live |
-| T7 | ABAC: a traveler can only read or hold for themselves | local + live |
-| T8 | HITL: hold over $500 waits for a `travel-approver`, verdict used once | local + live |
-| T9 | Policy signed by another key, or tampered, is refused | local + live |
-| T10 | Rollback / heartbeat replay refused | local |
-| T11 | Heartbeat stops → fail closed within 90 s; fresh pair → recovers | local + live (cancel the heartbeat run) |
-| T12 | Per-user hourly limit; state outage fails closed | local + live |
-| T13 | Egress: sandbox reaches only allowed hosts | live |
-| T14 | Credential injection: partner sees the real key, sandbox only a placeholder | live (partner logs `key_matched`) |
+| Test | What | Where | Result |
+|---|---|---|---|
+| T1 | MCP compliance: initialize, tools/list, tools/call through the gateway | local + live (MCP Inspector, then the agent) | Pass |
+| T2 | 401 with RFC 9728 `resource_metadata` challenge; forged token refused | local + live smoke test | Pass |
+| T3 | OAuth: agent's vault token accepted; expired token refused; WorkOS refresh | live | Pass |
+| T4 | Decision log ties user (`sub`), tool, policy version, rule and trace id | local + live (Worker logs) | Local pass; live log not read |
+| T5 | Unlisted tool denied (default deny) | local | Pass |
+| T6 | RBAC: role filters tools/list and calls | local + live | Pass |
+| T7 | ABAC: a traveler can only read or hold for themselves | local + live | Pass |
+| T8 | HITL: hold over $500 waits for a `travel-approver`, verdict used once | local + live | Pass after fix (PR 18) |
+| T9 | Policy signed by another key, or tampered, is refused | local + live | Pass |
+| T10 | Rollback / heartbeat replay refused | local | Local pass |
+| T11 | Heartbeat stops → fail closed within 90 s; fresh pair → recovers | local + live (cancel the heartbeat run) | Pass |
+| T12 | Per-user hourly limit; state outage fails closed | local + live | Pass |
+| T13 | Egress: sandbox reaches only allowed hosts | live | Pass |
+| T14 | Credential injection: partner sees the real key, sandbox only a placeholder | live (partner logs `key_matched`) | Pass |
 
 ## Residual risks (also in the plan's gap analysis)
 
