@@ -1,0 +1,13 @@
+<section id="lessons" class="light">
+<p class="eyebrow">For the enterprise architect</p>
+<h2>What you have to solve</h2>
+<div class="grid3">
+<div class="card"><h3>One vault per user</h3><p>The gateway only sees who is calling through each user’s own vault. A shared vault collapses everyone into one identity.</p></div>
+<div class="card"><h3>Roles outside the token</h3><p>Our roles live in the signed policy. At scale, map them from your identity provider and keep changes reviewed.</p></div>
+<div class="card"><h3>Live tests in the pipeline</h3><p>Two bugs only showed against the real platform. Run governance tests live on every policy or gateway change.</p></div>
+<div class="card"><h3>A real policy service</h3><p>GitHub Actions heartbeats suit an experiment. Production needs the PAP as a highly available service.</p></div>
+<div class="card"><h3>Code can bypass policy</h3><p>Protect gateway deploys as strictly as policy: CI-only, code owners, separate orgs.</p></div>
+<div class="card"><h3>Telemetry isn’t audit</h3><p>Spans are best effort. Keep a decision log of record, a SIEM feed and a retention job.</p></div>
+</div>
+<aside>Phase 0 observability gaps are in docs/observability.md; Phase 1 residual risks are in governance/README.md.</aside>
+</section>

@@ -1,0 +1,14 @@
+<section id="native" class="light">
+<p class="eyebrow">Provided by Anthropic</p>
+<h2>What the managed runtime gives you</h2>
+<div class="grid3">
+<div class="card blue"><h3>Agent loop and context</h3><p>Anthropic runs the loop, tool calls and context management.</p></div>
+<div class="card blue"><h3>A sandbox per session</h3><p>A container with bash and files, created for each session.</p></div>
+<div class="card blue"><h3>Agents as code</h3><p>Versioned agents applied from Git; CI signs in with workload identity.</p></div>
+<div class="card blue"><h3>MCP with per-user OAuth</h3><p>Calls your MCP servers with each user’s token from a vault, refreshed for you.</p></div>
+<div class="card blue"><h3>Tool confirmation</h3><p><b>always_ask</b> pauses risky tools until the user confirms.</p></div>
+<div class="card blue"><h3>Egress allowlist and secrets</h3><p>Only named hosts are reachable; vault secrets are swapped in at egress.</p></div>
+</div>
+<p class="note">Also: OpenTelemetry traces, session history in the Console, and a spend budget per session.</p>
+<aside>All of these were used and tested in this project. The sandbox only ever holds placeholders for secrets.</aside>
+</section>

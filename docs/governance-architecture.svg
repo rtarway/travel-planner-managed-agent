@@ -1,142 +1,174 @@
-<svg xmlns="http://www.w3.org/2000/svg" color="#111111" viewBox="0 0 1240 760" role="img" width="1240" height="760" aria-label="Governance experiment architecture. Your laptop runs the chat client and the approver's requests. Anthropic runs the agent loop, the container, the egress proxy that injects vault secrets for allowed hosts, and the MCP proxy that adds the user's OAuth token. Cloudflare hosts code you bring: the policy gateway with its policy store and runtime state, the MCP tool server reachable only through the gateway, and a partner API mock. WorkOS signs users in and issues tokens. GitHub holds and signs policy and pushes it to the gateway." font-family="Figtree, system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1510 940" width="1510" height="940" role="img" aria-label="Phase 1 governance architecture. Anthropic provides the agent loop, MCP proxy with the user's OAuth token from a per-user vault, tool confirmation, a sandbox with limited networking, and an egress proxy that injects the partner key. Cloudflare hosts the policy enforcement point you bring: the travel-gw gateway that verifies WorkOS tokens and signed policy, fails closed, checks runtime state on every call, and forwards allowed calls to the travel-mcp tool server over a service binding; plus a partner API mock. WorkOS issues user tokens. GitHub is the policy administration point: a reviewed policy file, signed by the policy-plane workflow and pushed with heartbeats to the gateway, which holds only the public key." font-family="Figtree, system-ui, sans-serif">
 <defs>
 <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0a5cff"/></marker>
 <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e6261f"/></marker>
-<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00a05a"/></marker>
-<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d99a00"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00a05a"/></marker>
+<marker id="agr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f7a3a"/></marker>
 <marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#555"/></marker>
 </defs>
-<rect width="1240" height="760" fill="#ffffff"/>
-
-<!-- zones -->
-<rect x="20" y="40" width="200" height="640" rx="14" fill="none" stroke="#111" stroke-opacity=".35" stroke-width="2"/>
-<rect x="250" y="40" width="400" height="640" rx="14" fill="#eaf1ff" stroke="#0a5cff" stroke-width="2"/>
-<rect x="680" y="40" width="300" height="640" rx="14" fill="#fff7e8" stroke="#d99a00" stroke-width="2"/>
-<rect x="1010" y="40" width="210" height="300" rx="14" fill="none" stroke="#111" stroke-opacity=".35" stroke-width="2"/>
-<rect x="1010" y="380" width="210" height="300" rx="14" fill="none" stroke="#111" stroke-opacity=".35" stroke-width="2"/>
-<text x="36" y="70" font-size="16" font-weight="800">Your laptop</text>
-<text x="266" y="70" font-size="16" font-weight="800" fill="#0a5cff">Anthropic (provided)</text>
-<text x="696" y="70" font-size="16" font-weight="800" fill="#a86f00">Cloudflare (you bring)</text>
-<text x="1026" y="70" font-size="16" font-weight="800">WorkOS (you bring)</text>
-<text x="1026" y="410" font-size="16" font-weight="800">GitHub (you bring)</text>
-
-<!-- boxes -->
-<g fill="#ffffff" stroke="#111" stroke-width="1.5">
-<rect x="36" y="100" width="168" height="80" rx="10"/>
-<rect x="36" y="520" width="168" height="80" rx="10"/>
-<rect x="270" y="100" width="360" height="80" rx="10" stroke="#0a5cff"/>
-<rect x="270" y="210" width="170" height="80" rx="10" stroke="#0a5cff"/>
-<rect x="270" y="320" width="360" height="90" rx="10" stroke="#0a5cff"/>
-<rect x="270" y="440" width="360" height="90" rx="10" stroke="#0a5cff"/>
-<rect x="270" y="570" width="360" height="80" rx="10" stroke="#0a5cff"/>
-<rect x="700" y="320" width="260" height="90" rx="10"/>
-<rect x="700" y="440" width="260" height="140" rx="10" stroke-width="2.5"/>
-<rect x="700" y="600" width="260" height="62" rx="10"/>
-<rect x="1026" y="100" width="178" height="220" rx="10"/>
-<rect x="1026" y="440" width="178" height="220" rx="10"/>
-</g>
-
-<g font-size="14" fill="#111">
-<text x="48" y="126" font-weight="700">chat.ts</text>
-<text x="48" y="146" font-size="12">Starts a session, sends</text>
-<text x="48" y="162" font-size="12">messages, reads events</text>
-
-<text x="48" y="546" font-weight="700">Approver</text>
-<text x="48" y="566" font-size="12">Approves holds over $500</text>
-<text x="48" y="582" font-size="12">(travel-approver role)</text>
-
-<text x="284" y="126" font-weight="700">Agent loop + Claude Opus 5.5</text>
-<text x="284" y="146" font-size="12">Runs the conversation, picks tools, keeps history.</text>
-<text x="284" y="162" font-size="12">Native controls: tool on/off, always_ask, budget.</text>
-
-<text x="284" y="236" font-weight="700">Container</text>
-<text x="284" y="256" font-size="12">bash, files, xlsx skill</text>
-<text x="284" y="272" font-size="12">Sees only placeholders</text>
-
-<text x="284" y="346" font-weight="700">Egress proxy</text>
-<text x="284" y="366" font-size="12">limited networking: only allowed_hosts get out.</text>
-<text x="284" y="382" font-size="12">Swaps in vault secrets (PARTNER_API_KEY)</text>
-<text x="284" y="398" font-size="12">only for that credential's hosts.</text>
-
-<text x="284" y="466" font-weight="700">MCP proxy</text>
-<text x="284" y="486" font-size="12">Connects to the MCP server URL in the agent config</text>
-<text x="284" y="502" font-size="12">and adds the user's OAuth token from the vault.</text>
-<text x="284" y="518" font-size="12">Refreshes the token when it expires.</text>
-
-<text x="284" y="596" font-weight="700">Vault</text>
-<text x="284" y="616" font-size="12">Write-only secrets: the user's WorkOS token</text>
-<text x="284" y="632" font-size="12">(mcp_oauth, from a one-time sign-in), PARTNER_API_KEY.</text>
-
-<text x="712" y="346" font-weight="700">travel-partner</text>
-<text x="712" y="366" font-size="12">Mock outside API. Logs whether it got</text>
-<text x="712" y="382" font-size="12">the real key or a placeholder (T13, T14).</text>
-
-<text x="712" y="466" font-weight="700">travel-gw: policy gateway (PEP)</text>
-<text x="712" y="486" font-size="12">1. Valid WorkOS token? (JWKS)</text>
-<text x="712" y="502" font-size="12">2. Signed policy fresh? Else deny all.</text>
-<text x="712" y="518" font-size="12">3. Role, owner, $500 threshold</text>
-<text x="712" y="534" font-size="12">4. Kill switch, limits, approvals</text>
-<text x="712" y="550" font-size="12">   (runtime state, read every call)</text>
-<text x="712" y="568" font-size="12">Logs every decision. Can't write policy.</text>
-
-<text x="712" y="626" font-weight="700">travel-mcp</text>
-<text x="712" y="646" font-size="12">5 travel tools. No public URL.</text>
-
-<text x="1038" y="126" font-weight="700">AuthKit</text>
-<text x="1038" y="146" font-size="12">Sign-in for users</text>
-<text x="1038" y="162" font-size="12">Roles: traveler,</text>
-<text x="1038" y="178" font-size="12">travel-agent,</text>
-<text x="1038" y="194" font-size="12">travel-approver</text>
-<text x="1038" y="214" font-size="12">Issues access tokens</text>
-<text x="1038" y="230" font-size="12">(JWT) and publishes</text>
-<text x="1038" y="246" font-size="12">the keys to check them</text>
-
-<text x="1038" y="466" font-weight="700">Policy plane (PAP)</text>
-<text x="1038" y="486" font-size="12">policy.json: reviewed</text>
-<text x="1038" y="502" font-size="12">in pull requests</text>
-<text x="1038" y="522" font-size="12">Workflow signs it with</text>
-<text x="1038" y="538" font-size="12">PAP_SEED and pushes</text>
-<text x="1038" y="554" font-size="12">bundle + 90 s heartbeat</text>
-<text x="1038" y="574" font-size="12">Also: kill switch</text>
-<text x="1038" y="594" font-size="12">Deploy workflow ships</text>
-<text x="1038" y="610" font-size="12">Cloudflare code (no key)</text>
-</g>
-
-<!-- arrows -->
-<g fill="none" stroke-width="2">
-<path d="M204 140H266" stroke="#0a5cff" marker-end="url(#ab)"/>
-<path d="M355 180V206" stroke="#0a5cff" marker-end="url(#ab)"/>
-<path d="M355 290V316" stroke="#0a5cff" marker-end="url(#ab)"/>
-<path d="M560 180V436" stroke="#0a5cff" marker-end="url(#ab)"/>
-<path d="M630 365H696" stroke="#d99a00" marker-end="url(#aa)"/>
-<path d="M630 485H696" stroke="#e6261f" marker-end="url(#ar)"/>
-<path d="M830 580V596" stroke="#555" marker-end="url(#ak)"/>
-<path d="M204 560H235V666H668V560H696" stroke="#555" stroke-dasharray="5 4" marker-end="url(#ak)"/>
-<path d="M1026 510H964" stroke="#00a05a" marker-end="url(#ag)"/>
-<path d="M1026 240H860V436" stroke="#555" stroke-dasharray="5 4" marker-end="url(#ak)"/>
-</g>
-<g font-size="11.5" font-weight="600">
-<text x="214" y="132" fill="#0a5cff">chat</text>
-<text x="566" y="300" fill="#0a5cff">MCP tool call</text>
-<text x="636" y="357" fill="#a86f00">key</text>
-<text x="634" y="477" fill="#e6261f">token</text>
-<text x="870" y="300" fill="#555">signing keys (JWKS)</text>
-<text x="968" y="502" fill="#00a05a">signed</text>
-<text x="904" y="350" fill="#555"></text>
-<text x="612" y="372" fill="#555"></text>
-<text x="840" y="592" fill="#555">service binding</text>
-<text x="460" y="676" fill="#555">/approvals</text>
-<text x="700" y="372" fill="#555"></text>
-</g>
-
-<!-- legend -->
-<g font-size="12.5">
-<rect x="20" y="700" width="16" height="16" rx="3" fill="#eaf1ff" stroke="#0a5cff"/>
-<text x="44" y="713">Anthropic runs it; you only configure it</text>
-<rect x="340" y="700" width="16" height="16" rx="3" fill="#fff7e8" stroke="#d99a00"/>
-<text x="364" y="713">Code we wrote, on your free Cloudflare account</text>
-<rect x="690" y="700" width="16" height="16" rx="3" fill="#fff" stroke="#111" stroke-opacity=".5"/>
-<text x="714" y="713">Your accounts: identity (WorkOS) and policy source (GitHub)</text>
-<text x="20" y="742" fill="#555">Red: tool calls carry the end user's token, so the gateway knows who asked. Green: only signed policy reaches the gateway; it has no way to write policy.</text>
-</g>
+<rect width="1510" height="940" fill="#fff"/>
+<text x="20" y="28" font-size="20" font-weight="800">Phase 1: policy governance for a Managed Agent</text>
+<text x="560" y="28" font-size="13" fill="#555">Blue = provided by Anthropic. Everything else is brought by you (here on free tiers).</text>
+<rect x="20" y="50" width="200" height="650" rx="14" fill="none" stroke="#999" stroke-width="2"/>
+<text x="36" y="76" font-size="16" font-weight="800" fill="#111">Your laptop</text>
+<rect x="270" y="50" width="385" height="650" rx="14" fill="#eaf1ff" stroke="#0a5cff" stroke-width="2"/>
+<text x="286" y="76" font-size="16" font-weight="800" fill="#0a5cff">Anthropic (provided)</text>
+<text x="286" y="94" font-size="12" fill="#0a5cff">Managed Agents runtime</text>
+<rect x="715" y="50" width="415" height="650" rx="14" fill="#fff7e8" stroke="#d99a00" stroke-width="2"/>
+<text x="731" y="76" font-size="16" font-weight="800" fill="#8a5c00">Cloudflare: the PEP (you bring)</text>
+<text x="731" y="94" font-size="12" fill="#8a5c00">Policy enforcement point, stateless verifier</text>
+<rect x="1190" y="50" width="300" height="250" rx="14" fill="#f4efff" stroke="#7a4dd8" stroke-width="2"/>
+<text x="1206" y="76" font-size="16" font-weight="800" fill="#5a33b0">WorkOS AuthKit (you bring)</text>
+<text x="1206" y="94" font-size="12" fill="#5a33b0">Identity: OAuth authorization server</text>
+<rect x="1190" y="320" width="300" height="380" rx="14" fill="#ecf8ef" stroke="#1f7a3a" stroke-width="2"/>
+<text x="1206" y="346" font-size="16" font-weight="800" fill="#1f6a33">GitHub: the PAP (you bring)</text>
+<text x="1206" y="364" font-size="12" fill="#1f6a33">Policy administration point</text>
+<rect x="32" y="100" width="176" height="70" rx="9" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="44" y="121" font-size="14" font-weight="800" fill="#111">Chat client</text>
+<text x="44" y="140" font-size="12.5" fill="#333">npm run chat</text>
+<text x="44" y="156" font-size="12.5" fill="#333">streams session events</text>
+<rect x="32" y="200" width="176" height="110" rx="9" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="44" y="221" font-size="14" font-weight="800" fill="#111">Vault setup script</text>
+<text x="44" y="240" font-size="12.5" fill="#333">one-time, per user:</text>
+<text x="44" y="256" font-size="12.5" fill="#333">signs in with WorkOS</text>
+<text x="44" y="272" font-size="12.5" fill="#333">(device flow), stores</text>
+<text x="44" y="288" font-size="12.5" fill="#333">token + refresh in vault</text>
+<rect x="32" y="560" width="176" height="80" rx="9" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="44" y="581" font-size="14" font-weight="800" fill="#111">Approver</text>
+<text x="44" y="600" font-size="12.5" fill="#333">signs in as approver,</text>
+<text x="44" y="616" font-size="12.5" fill="#333">POST /approvals</text>
+<rect x="284" y="100" width="357" height="70" rx="9" fill="#fff" stroke="#0a5cff" stroke-width="1.5"/>
+<text x="296" y="121" font-size="14" font-weight="800" fill="#0a5cff">Agent loop + Claude</text>
+<text x="296" y="140" font-size="12.5" fill="#333">agent travel-planner-governed (from repo</text>
+<text x="296" y="156" font-size="12.5" fill="#333">via CI), context, tool choice</text>
+<rect x="284" y="190" width="357" height="70" rx="9" fill="#fff" stroke="#0a5cff" stroke-width="1.5"/>
+<text x="296" y="211" font-size="14" font-weight="800" fill="#0a5cff">MCP proxy</text>
+<text x="296" y="230" font-size="12.5" fill="#333">calls travel_ops MCP server with the user's</text>
+<text x="296" y="246" font-size="12.5" fill="#333">OAuth token from the vault (auto-refresh)</text>
+<rect x="284" y="280" width="170" height="72" rx="9" fill="#fff" stroke="#0a5cff" stroke-width="1.5"/>
+<text x="296" y="301" font-size="14" font-weight="800" fill="#0a5cff">Tool permissions</text>
+<text x="296" y="320" font-size="12.5" fill="#333">always_ask on</text>
+<text x="296" y="336" font-size="12.5" fill="#333">hold / cancel tools</text>
+<rect x="284" y="370" width="170" height="128" rx="9" fill="#fff" stroke="#0a5cff" stroke-width="1.5"/>
+<text x="296" y="391" font-size="14" font-weight="800" fill="#0a5cff">Sandbox container</text>
+<text x="296" y="410" font-size="12.5" fill="#333">bash, curl, files</text>
+<text x="296" y="426" font-size="12.5" fill="#333">limited networking</text>
+<text x="296" y="442" font-size="12.5" fill="#333">sees only a</text>
+<text x="296" y="458" font-size="12.5" fill="#333">placeholder for</text>
+<text x="296" y="474" font-size="12.5" fill="#333">PARTNER_API_KEY</text>
+<rect x="471" y="280" width="170" height="218" rx="9" fill="#fff" stroke="#0a5cff" stroke-width="1.5"/>
+<text x="483" y="301" font-size="14" font-weight="800" fill="#0a5cff">Vault (per user)</text>
+<text x="483" y="320" font-size="12.5" fill="#333">mcp_oauth:</text>
+<text x="483" y="336" font-size="12.5" fill="#333">  WorkOS access token</text>
+<text x="483" y="352" font-size="12.5" fill="#333">  + refresh token</text>
+<text x="483" y="368" font-size="12.5" fill="#333"></text>
+<text x="483" y="384" font-size="12.5" fill="#333">environment_variable:</text>
+<text x="483" y="400" font-size="12.5" fill="#333">  PARTNER_API_KEY</text>
+<text x="483" y="416" font-size="12.5" fill="#333">  only for partner host,</text>
+<text x="483" y="432" font-size="12.5" fill="#333">  header only</text>
+<rect x="284" y="520" width="357" height="72" rx="9" fill="#fff" stroke="#0a5cff" stroke-width="1.5"/>
+<text x="296" y="541" font-size="14" font-weight="800" fill="#0a5cff">Egress proxy</text>
+<text x="296" y="560" font-size="12.5" fill="#333">allowed_hosts: partner, open-meteo; rest blocked</text>
+<text x="296" y="576" font-size="12.5" fill="#333">swaps placeholder for real key in headers</text>
+<text x="292" y="622" font-size="12" fill="#0a5cff" text-anchor="start">Also provided: OTel traces, session history,</text>
+<text x="292" y="638" font-size="12" fill="#0a5cff" text-anchor="start">spend cap per session, versioned agents.</text>
+<text x="292" y="662" font-size="12" fill="#e6261f" text-anchor="start" font-weight="700">Not provided: per-user policy, signed policy,</text>
+<text x="292" y="678" font-size="12" fill="#e6261f" text-anchor="start" font-weight="700">fail closed, runtime limits, approvals by role.</text>
+<rect x="729" y="100" width="387" height="190" rx="9" fill="#fff" stroke="#d99a00" stroke-width="1.5"/>
+<text x="741" y="121" font-size="14" font-weight="800" fill="#8a5c00">travel-gw Worker = PEP</text>
+<text x="741" y="140" font-size="12.5" fill="#333">on every tools/call, in order:</text>
+<text x="741" y="156" font-size="12.5" fill="#333">1  verify user JWT against WorkOS JWKS (iss, aud)</text>
+<text x="741" y="172" font-size="12.5" fill="#333">2  signed policy present and heartbeat fresh?</text>
+<text x="741" y="188" font-size="12.5" fill="#333">    no: deny everything (fail closed)</text>
+<text x="741" y="204" font-size="12.5" fill="#333">3  default deny, roles, owner check, $500 threshold</text>
+<text x="741" y="220" font-size="12.5" fill="#333">4  hot path: kill switch, hourly limit, approval</text>
+<text x="741" y="236" font-size="12.5" fill="#333">5  log decision (user, tool, policy version, rule)</text>
+<text x="741" y="252" font-size="12.5" fill="#333">holds a public key only: verifies, can't sign</text>
+<rect x="729" y="310" width="190" height="100" rx="9" fill="#fff" stroke="#d99a00" stroke-width="1.5"/>
+<text x="741" y="331" font-size="14" font-weight="800" fill="#8a5c00">PolicyStore (DO)</text>
+<text x="741" y="350" font-size="12.5" fill="#333">last verified bundle</text>
+<text x="741" y="366" font-size="12.5" fill="#333">+ heartbeat; refuses</text>
+<text x="741" y="382" font-size="12.5" fill="#333">rollback and replay;</text>
+<text x="741" y="398" font-size="12.5" fill="#333">60 s freshness alarm</text>
+<rect x="926" y="310" width="190" height="100" rx="9" fill="#fff" stroke="#d99a00" stroke-width="1.5"/>
+<text x="938" y="331" font-size="14" font-weight="800" fill="#8a5c00">RuntimeState (DO)</text>
+<text x="938" y="350" font-size="12.5" fill="#333">kill switches, per-user</text>
+<text x="938" y="366" font-size="12.5" fill="#333">hourly counts, one-time</text>
+<text x="938" y="382" font-size="12.5" fill="#333">approvals; read on</text>
+<text x="938" y="398" font-size="12.5" fill="#333">every call, no cache</text>
+<rect x="729" y="430" width="387" height="70" rx="9" fill="#fff" stroke="#d99a00" stroke-width="1.5"/>
+<text x="741" y="451" font-size="14" font-weight="800" fill="#8a5c00">travel-mcp Worker (MCP tool server)</text>
+<text x="741" y="470" font-size="12.5" fill="#333">5 travel tools; no public URL, reachable only</text>
+<text x="741" y="486" font-size="12.5" fill="#333">through the gateway's service binding</text>
+<rect x="729" y="520" width="387" height="72" rx="9" fill="#fff" stroke="#d99a00" stroke-width="1.5"/>
+<text x="741" y="541" font-size="14" font-weight="800" fill="#8a5c00">travel-partner Worker (partner API mock)</text>
+<text x="741" y="560" font-size="12.5" fill="#333">FX rates; answers only for the exact real key</text>
+<text x="737" y="622" font-size="12" fill="#8a5c00" text-anchor="start">Deployed by the gateway-deploy workflow with a</text>
+<text x="737" y="638" font-size="12" fill="#8a5c00" text-anchor="start">Cloudflare token and no signing key: the Cloudflare</text>
+<text x="737" y="654" font-size="12" fill="#8a5c00" text-anchor="start" font-weight="700">admin can ship code but can't sign or change policy.</text>
+<rect x="1202" y="100" width="276" height="98" rx="9" fill="#fff" stroke="#7a4dd8" stroke-width="1.5"/>
+<text x="1214" y="121" font-size="14" font-weight="800" fill="#5a33b0">Authorization server</text>
+<text x="1214" y="140" font-size="12.5" fill="#333">users sign in; issues 5-minute JWTs</text>
+<text x="1214" y="156" font-size="12.5" fill="#333">audience = gateway URL (RFC 8707)</text>
+<text x="1214" y="172" font-size="12.5" fill="#333">supports device flow, CIMD, DCR</text>
+<text x="1214" y="188" font-size="12.5" fill="#333">users: traveler, travel-agent, approver</text>
+<rect x="1202" y="214" width="276" height="72" rx="9" fill="#fff" stroke="#7a4dd8" stroke-width="1.5"/>
+<text x="1214" y="235" font-size="14" font-weight="800" fill="#5a33b0">JWKS (public keys)</text>
+<text x="1214" y="254" font-size="12.5" fill="#333">/oauth2/jwks, read by the gateway</text>
+<text x="1214" y="270" font-size="12.5" fill="#333">roles come from the signed policy</text>
+<rect x="1202" y="370" width="276" height="90" rx="9" fill="#fff" stroke="#1f7a3a" stroke-width="1.5"/>
+<text x="1214" y="391" font-size="14" font-weight="800" fill="#1f6a33">policy/policy.json</text>
+<text x="1214" y="410" font-size="12.5" fill="#333">tool rules, roles, subjects, $500</text>
+<text x="1214" y="426" font-size="12.5" fill="#333">threshold; change by reviewed PR</text>
+<text x="1214" y="442" font-size="12.5" fill="#333">CI checks it before merge</text>
+<rect x="1202" y="476" width="276" height="126" rx="9" fill="#fff" stroke="#1f7a3a" stroke-width="1.5"/>
+<text x="1214" y="497" font-size="14" font-weight="800" fill="#1f6a33">Policy-plane workflow</text>
+<text x="1214" y="516" font-size="12.5" fill="#333">environment policy-plane, PAP_SEED</text>
+<text x="1214" y="532" font-size="12.5" fill="#333">signs Ed25519 JWS:</text>
+<text x="1214" y="548" font-size="12.5" fill="#333">  policy bundle, on publish</text>
+<text x="1214" y="564" font-size="12.5" fill="#333">  heartbeat every 30 s (valid 90 s)</text>
+<text x="1214" y="580" font-size="12.5" fill="#333">  kill / unkill commands</text>
+<text x="1210" y="628" font-size="12" fill="#1f6a33" text-anchor="start">No Cloudflare token here: the policy</text>
+<text x="1210" y="644" font-size="12" fill="#1f6a33" text-anchor="start">signer can't deploy or reconfigure</text>
+<text x="1210" y="660" font-size="12" fill="#1f6a33" text-anchor="start">the gateway.</text>
+<path d="M208 135 H282" fill="none" stroke="#0a5cff" stroke-width="2" marker-end="url(#ab)"/>
+<text x="222" y="128" font-size="11" fill="#0a5cff" text-anchor="start">API</text>
+<path d="M208 255 H245 V340 H469" fill="none" stroke="#0a5cff" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ab)"/>
+<path d="M556 278 V262" fill="none" stroke="#0a5cff" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ab)"/>
+<path d="M556 500 V518" fill="none" stroke="#0a5cff" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ab)"/>
+<path d="M369 498 V518" fill="none" stroke="#0a5cff" stroke-width="2" marker-end="url(#ab)"/>
+<path d="M641 225 H727" fill="none" stroke="#0a5cff" stroke-width="2.5" marker-end="url(#ab)"/>
+<text x="684" y="212" font-size="11" fill="#0a5cff" text-anchor="middle" font-weight="700">user JWT</text>
+<path d="M641 556 H727" fill="none" stroke="#0a5cff" stroke-width="2.5" marker-end="url(#ab)"/>
+<text x="684" y="543" font-size="11" fill="#0a5cff" text-anchor="middle" font-weight="700">real key</text>
+<path d="M822 290 V308" fill="none" stroke="#555" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M1020 290 V308" fill="none" stroke="#555" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M1110 290 V305 H1124 V465 H1118" fill="none" stroke="#00a05a" stroke-width="2.5" marker-end="url(#ag)"/>
+<path d="M1202 250 H1118" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ak)"/>
+<text x="1160" y="243" font-size="11" fill="#555" text-anchor="middle">keys</text>
+<path d="M1202 540 H1160 V160 H1118" fill="none" stroke="#1f7a3a" stroke-width="4" marker-end="url(#agr)"/>
+<text x="1150" y="420" font-size="12" font-weight="700" fill="#1f6a33" text-anchor="middle" transform="rotate(-90 1150 420)">signed policy, heartbeats, kills</text>
+<path d="M190 640 V710 H684 V275 H727" fill="none" stroke="#e6261f" stroke-width="2" marker-end="url(#ar)"/>
+<text x="32" y="664" font-size="11.5" fill="#e6261f" text-anchor="start" font-weight="700">approver JWT to</text>
+<text x="32" y="680" font-size="11.5" fill="#e6261f" text-anchor="start" font-weight="700">gateway /approvals</text>
+<rect x="20" y="720" width="1470" height="200" rx="14" fill="#f7f7f7" stroke="#ccc"/>
+<text x="36" y="748" font-size="15" fill="#1f6a33" text-anchor="start" font-weight="700">How policy gets from the PAP to the PEP</text>
+<text x="36" y="772" font-size="12.5" fill="#222" text-anchor="start">1  A reviewed PR changes policy.json; the policy-plane workflow signs the bundle with the PAP key.</text>
+<text x="36" y="791" font-size="12.5" fill="#222" text-anchor="start">2  It pushes the signed bundle to POST /policy/notify on every gateway: live in under a second.</text>
+<text x="36" y="810" font-size="12.5" fill="#222" text-anchor="start">3  While a heartbeat run is going, a signed heartbeat naming the bundle hash arrives every 30 s, valid 90 s.</text>
+<text x="36" y="829" font-size="12.5" fill="#222" text-anchor="start">4  The gateway checks freshness on every call and on a 60 s alarm. Stale or missing policy: every call denied.</text>
+<text x="36" y="848" font-size="12.5" fill="#222" text-anchor="start">5  Older versions and replayed heartbeats are refused. Kill switches arrive as signed commands.</text>
+<text x="36" y="871" font-size="12.5" fill="#1f6a33" text-anchor="start" font-weight="700">The gateway verifies with a public key compiled into its build, so it can enforce policy but never write it.</text>
+<text x="1000" y="748" font-size="15" fill="#111" text-anchor="start" font-weight="700">Legend</text>
+<line x1="1000" y1="770" x2="1040" y2="770" stroke="#0a5cff" stroke-width="3"/>
+<text x="1050" y="774" font-size="12.5" fill="#222" text-anchor="start">Anthropic-managed traffic</text>
+<line x1="1000" y1="792" x2="1040" y2="792" stroke="#e6261f" stroke-width="3"/>
+<text x="1050" y="796" font-size="12.5" fill="#222" text-anchor="start">Human approval</text>
+<line x1="1000" y1="814" x2="1040" y2="814" stroke="#00a05a" stroke-width="3"/>
+<text x="1050" y="818" font-size="12.5" fill="#222" text-anchor="start">Gateway to tool server (service binding)</text>
+<line x1="1000" y1="836" x2="1040" y2="836" stroke="#1f7a3a" stroke-width="3"/>
+<text x="1050" y="840" font-size="12.5" fill="#222" text-anchor="start">Signed policy, heartbeat, kill (PAP to PEP)</text>
+<line x1="1000" y1="858" x2="1040" y2="858" stroke="#555" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="1050" y="862" font-size="12.5" fill="#222" text-anchor="start">Key lookups and state reads</text>
+<text x="1000" y="890" font-size="12" fill="#555" text-anchor="start">DO = Durable Object (Cloudflare's stateful store)</text>
 </svg>

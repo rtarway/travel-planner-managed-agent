@@ -1,0 +1,18 @@
+<section id="results" class="light">
+<p class="eyebrow">Phase 1 results</p>
+<h2>Tested live, not just in unit tests</h2>
+<div class="grid3">
+<div class="card"><p class="big">12 of 14</p><p>planned tests passed live. T10 passed locally; the live decision log (T4) wasn’t read.</p></div>
+<div class="card"><p class="big">2</p><p>gateway bugs found by live tests that unit tests missed, both fixed.</p></div>
+<div class="card"><p class="big">&lt;30 s</p><p>to recover after failing closed on a stale heartbeat.</p></div>
+</div>
+<div class="grid2" style="gap:12px 48px">
+<p>Forged tokens and forged policy: refused</p>
+<p>Another traveler’s data: denied by the gateway</p>
+<p>$742 hold: needs an approver, used once</p>
+<p>Kill switch: blocks a tool on the next call</p>
+<p>example.com from the sandbox: blocked</p>
+<p>Partner API key: injected only for its host</p>
+</div>
+<aside>Full results are in governance/LIVE-RESULTS.md in the repo. Tests ran December 30 and 31, 2026, against the real gateway with real WorkOS tokens.</aside>
+</section>
