@@ -1,0 +1,13 @@
+{"v":5,"createdOnFiles":{"v":1,"at":"2026-12-31T18:02:09Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},
+"title":"Managed Agents: enterprise readiness",
+"cover":"cover",
+"order":["cover","question","phases","native","requirements","gaps","architecture","pap","results","layers","lessons","verdict"],
+"sections":{
+ "s1":{"description":"Why we’re evaluating and how","start":"cover"},
+ "s2":{"description":"What the managed runtime gives you","start":"native"},
+ "s3":{"description":"Phase 1: policy governance, built and tested","start":"requirements"},
+ "s4":{"description":"What it means for an enterprise architect","start":"lessons"}},
+"faces":{
+ "space-grotesk":{"family":"Space Grotesk","href":"https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"},
+ "inter":{"family":"Inter","href":"https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"}},
+"designSystems":[]}

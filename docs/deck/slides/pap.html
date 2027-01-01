@@ -1,0 +1,18 @@
+<section id="pap" class="dark">
+<p class="eyebrow">R2 and R4</p>
+<h2>How policy gets from the PAP to the PEP</h2>
+<div style="display:grid;grid-template-columns:1fr 640px;gap:56px">
+<ol class="steps">
+<li>A reviewed pull request changes the policy file. The policy workflow signs it with an Ed25519 key.</li>
+<li>The signed bundle is pushed to every gateway: live in under a second.</li>
+<li>A signed heartbeat arrives every 30 s and is valid for 90 s.</li>
+<li>The gateway checks freshness on every call and every 60 s. Stale or missing policy: every call is denied.</li>
+<li>Older versions, replayed heartbeats and unsigned commands are refused.</li>
+</ol>
+<div class="card"><h3>Who can change what</h3>
+<p><b style="color:#F2B27A">Gateway admin</b> deploys code but holds no signing key.</p>
+<p><b style="color:#8FB0FF">Policy signer</b> signs policy but has no Cloudflare token.</p>
+<p><b style="color:#F6F5F1">Gateway</b> holds only the public key, compiled into its build.</p></div>
+</div>
+<aside>Residual risk: whoever can deploy gateway code can still bypass the PEP. Signing stops config tampering, not code tampering. Mitigate with protected CI deploys, code owners on the gateway and key, and the PAP in a separate org.</aside>
+</section>

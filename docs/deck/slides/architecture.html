@@ -1,0 +1,5 @@
+<section id="architecture" class="light" style="padding:72px 128px;gap:20px;align-items:center">
+<h2 style="font-size:40px;align-self:flex-start">Phase 1 architecture: who runs what</h2>
+<img src="/_blob/4fa8538c843f94275b1364b910817ebb" alt="Phase 1 architecture. Anthropic runs the agent loop, MCP proxy with each user’s OAuth token from a per-user vault, tool confirmation, a sandbox with limited networking, and an egress proxy that injects the partner key. Cloudflare hosts the policy enforcement point: a gateway that verifies WorkOS tokens and signed policy, fails closed, checks runtime state on every call and forwards allowed calls to the MCP tool server. WorkOS issues user tokens. GitHub is the policy administration point that signs policy and pushes it with heartbeats." style="width:1418px;height:883px;object-fit:contain">
+<aside>Blue is Anthropic. Orange is Cloudflare, where the PEP runs. Purple is WorkOS, the authorization server. Green is GitHub, acting as the PAP. All of it runs on free tiers.</aside>
+</section>

@@ -227,6 +227,8 @@ policy, egress and credential injection) around Managed Agents. Setup and tests:
 
 ![Governance architecture](docs/governance-architecture.svg)
 
+Summary deck for audiences (work in progress, updated each phase): [docs/deck](docs/deck/README.md).
+
 ## Watching what the agent does (observability)
 
 - **No setup:** open [Sessions](https://platform.claude.com/sessions) in the Console for every session's

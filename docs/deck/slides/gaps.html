@@ -1,0 +1,14 @@
+<section id="gaps" class="light" style="gap:28px">
+<p class="eyebrow">Gap analysis</p>
+<h2>What’s native, and what you bring</h2>
+<table class="gap">
+<tr><th>Requirement</th><th class="anth">In Managed Agents</th><th class="you">You bring</th></tr>
+<tr><td class="req">R1 Standards</td><td>Agents and environments as reviewable, versioned code</td><td>The standards, review gates and conformance checks</td></tr>
+<tr><td class="req">R2 Structural policy</td><td>Per-agent tool allow or ask; per-environment egress allowlist</td><td>Per-user roles and attributes, argument checks, thresholds, signed policy, fail closed</td></tr>
+<tr><td class="req">R3 Runtime state</td><td>Spend budget per session</td><td>Per-user limits, kill switches and approvals on every call</td></tr>
+<tr><td class="req">R4 Separate planes</td><td>Secrets kept out of the sandbox</td><td>A PEP that only verifies, a PAP that only signs, separate admins</td></tr>
+<tr><td class="req">Identity</td><td>Per-user MCP OAuth through vaults</td><td>The authorization server, one vault per user</td></tr>
+<tr><td class="req">Audit</td><td>Session events; best-effort OTel spans</td><td>Decision log of record, SIEM, retention</td></tr>
+</table>
+<aside>The pattern: Anthropic controls the agent’s own runtime well. Anything per end user, per argument, signed or stateful across sessions sits outside it, at an MCP gateway.</aside>
+</section>

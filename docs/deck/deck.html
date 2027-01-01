@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Managed Agents: enterprise readiness</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap">
+<style>@page{size:1920px 1080px;margin:0}body{margin:0}section{width:1920px;height:1080px;overflow:hidden;page-break-after:always;position:relative}.fade-in{animation:none!important}
+:root{--navy:#13203A;--paper:#F6F5F1;--paper2:#ECEAE3;--blue:#2457D6;--blue-soft:#E3EAFB;--orange:#A8530F;--orange-soft:#F8E9DA;--body:#4A5568;--body-dark:#C3CCDD;--green:#1F6A3A}
+section{padding:128px;box-sizing:border-box;font-family:'Inter',Arial,sans-serif;color:var(--navy);display:flex;flex-direction:column;gap:40px}
+section.light{background:var(--paper)}
+section.dark{background:var(--navy);color:var(--paper)}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;margin:0;line-height:1.1}
+h1{font-size:96px;font-weight:700;letter-spacing:-1px}
+h2{font-size:64px;font-weight:700;letter-spacing:-0.5px}
+h3{font-size:30px;font-weight:700}
+p{margin:0;font-size:24px;line-height:1.45;color:var(--body)}
+.dark p{color:var(--body-dark)}
+.eyebrow{font-family:'Space Grotesk',Arial,sans-serif;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--blue)}
+.dark .eyebrow{color:#8FB0FF}
+.lede{font-size:40px;line-height:1.3;color:var(--navy)}
+.dark .lede{color:var(--paper)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.card{background:#FBFBF8;border:1.5px solid #D8D5CC;border-radius:16px;padding:28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+.card.blue{background:var(--blue-soft);border-color:#B8C8F2}
+.card.orange{background:var(--orange-soft);border-color:#E6C7A6}
+.dark .card{background:#1D2C4B;border-color:#33456B}
+.dark .card h3{color:var(--paper)}
+.tag{font-family:'Space Grotesk',Arial,sans-serif;font-size:24px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.tag.anth{color:var(--blue)}
+.tag.you{color:var(--orange)}
+.tag.done{color:var(--green)}
+.dark .tag.anth{color:#8FB0FF}
+.dark .tag.you{color:#F2B27A}
+table.gap{border-collapse:collapse;width:100%;font-size:24px}
+table.gap th{font-family:'Space Grotesk',Arial,sans-serif;text-align:left;padding:14px 18px;font-size:24px;border-bottom:2px solid var(--navy)}
+table.gap td{padding:12px 18px;vertical-align:top;border-bottom:1px solid #D8D5CC;color:var(--body);line-height:1.35}
+table.gap td.req{color:var(--navy);font-weight:600;width:300px}
+table.gap th.anth{color:var(--blue)}
+table.gap th.you{color:var(--orange)}
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-size:96px;font-weight:700;line-height:1;color:var(--blue)}
+.steps{margin:0;padding-left:40px;display:flex;flex-direction:column;gap:18px}
+.steps li{font-size:24px;line-height:1.45;color:var(--body-dark)}
+.note{font-size:24px;color:var(--body)}
+.fade-in{animation:rise .6s ease-out both}
+.d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.card{padding:36px 40px;gap:16px}
+.card p{font-size:28px}
+.card h3{font-size:34px}
+.big{font-size:120px}
+table.gap,table.gap th,table.gap td{font-size:27px}
+table.gap td{padding:16px 18px}
+.steps li{font-size:28px}
+.note,.grid2>p{font-size:28px}
+section>.grid3,section>.grid2,section>.row4{margin-top:16px}
+.card .big{font-size:120px;line-height:1;color:var(--blue)}
+</style></head><body>
+<section id="cover" class="dark" style="justify-content:center;gap:48px">
+<p class="eyebrow">Evaluation in progress · updated December 31, 2026</p>
+<h1 style="width:1500px">Is Claude Managed Agents ready for the enterprise?</h1>
+<p class="lede" style="width:1400px">What Anthropic’s managed agent runtime gives you, and what you still have to bring, tested on a real travel-planner agent.</p>
+<p style="font-size:30px;color:#8FB0FF;font-family:'Space Grotesk',Arial,sans-serif;font-weight:600">Phase 0 foundation and Phase 1 policy governance complete · Phase 2 next</p>
+
+</section>
+<section id="question" class="light">
+<p class="eyebrow">Objective</p>
+<h2 style="width:1500px">Can an enterprise run production agents on Anthropic’s managed runtime, and what must it build around it?</h2>
+<div class="grid3" style="margin-top:24px">
+<div class="card fade-in"><h3>Build a real agent</h3><p>A travel planner in TypeScript, defined as code and deployed through CI, with tools behind our own MCP server.</p></div>
+<div class="card fade-in d1"><h3>Test enterprise requirements</h3><p>Identity, least privilege, policy, approvals, egress, secrets, audit and cost, each tested live rather than taken from the docs.</p></div>
+<div class="card fade-in d2"><h3>Record native vs. brought</h3><p>Every finding lands in a gap analysis: what Anthropic provides, and what the customer has to build and run.</p></div>
+</div>
+
+</section>
+<section id="phases" class="light">
+<p class="eyebrow">Approach</p>
+<h2>One phase at a time</h2>
+<div class="row4">
+<div class="card fade-in"><p class="tag done">Done</p><h3>Phase 0: Foundation</h3><p>Agent and environment as code, CI/CD with workload identity (no API key in CI), $5 spend cap, OpenTelemetry traces to Langfuse.</p></div>
+<div class="card fade-in d1"><p class="tag done">Done</p><h3>Phase 1: Policy governance</h3><p>OAuth-protected MCP tools, signed policy, fail-closed gateway, runtime limits and approvals, egress control and credential injection.</p></div>
+<div class="card blue fade-in d2"><p class="tag anth">Next</p><h3>Phase 2: Multi-agent</h3><p>Several agents that share state and hand off work through signed messages or A2A.</p></div>
+<div class="card fade-in d3"><p class="tag" style="color:#6B7280">Later</p><h3>Further phases</h3><p>[To decide: for example data residency, evals and quality gates, scale.]</p></div>
+</div>
+
+</section>
+<section id="native" class="light">
+<p class="eyebrow">Provided by Anthropic</p>
+<h2>What the managed runtime gives you</h2>
+<div class="grid3">
+<div class="card blue"><h3>Agent loop and context</h3><p>Anthropic runs the loop, tool calls and context management.</p></div>
+<div class="card blue"><h3>A sandbox per session</h3><p>A container with bash and files, created for each session.</p></div>
+<div class="card blue"><h3>Agents as code</h3><p>Versioned agents applied from Git; CI signs in with workload identity.</p></div>
+<div class="card blue"><h3>MCP with per-user OAuth</h3><p>Calls your MCP servers with each user’s token from a vault, refreshed for you.</p></div>
+<div class="card blue"><h3>Tool confirmation</h3><p><b>always_ask</b> pauses risky tools until the user confirms.</p></div>
+<div class="card blue"><h3>Egress allowlist and secrets</h3><p>Only named hosts are reachable; vault secrets are swapped in at egress.</p></div>
+</div>
+<p class="note">Also: OpenTelemetry traces, session history in the Console, and a spend budget per session.</p>
+
+</section>
+<section id="requirements" class="dark">
+<p class="eyebrow">Phase 1</p>
+<h2>Four enterprise requirements for policy</h2>
+<div class="grid2">
+<div class="card"><p class="tag anth">R1</p><h3>Standards</h3><p>Enterprise-wide standards for MCP servers and agents, which may be guidance rather than rules.</p></div>
+<div class="card"><p class="tag anth">R2</p><h3>Structural policy</h3><p>Tool allowlists, roles and attributes, approval thresholds, egress. Changes live in under a second; the gateway checks every 60 s and fails closed if stale.</p></div>
+<div class="card"><p class="tag anth">R3</p><h3>Runtime state in the hot path</h3><p>Spend, call counts, approval verdicts and kill switches checked on every call, never cached.</p></div>
+<div class="card"><p class="tag anth">R4</p><h3>Separate planes</h3><p>The gateway admin can’t change policy: signed policy from a separate PAP, enforced by a stateless PEP.</p></div>
+</div>
+
+</section>
+<section id="gaps" class="light" style="gap:28px">
+<p class="eyebrow">Gap analysis</p>
+<h2>What’s native, and what you bring</h2>
+<table class="gap">
+<tr><th>Requirement</th><th class="anth">In Managed Agents</th><th class="you">You bring</th></tr>
+<tr><td class="req">R1 Standards</td><td>Agents and environments as reviewable, versioned code</td><td>The standards, review gates and conformance checks</td></tr>
+<tr><td class="req">R2 Structural policy</td><td>Per-agent tool allow or ask; per-environment egress allowlist</td><td>Per-user roles and attributes, argument checks, thresholds, signed policy, fail closed</td></tr>
+<tr><td class="req">R3 Runtime state</td><td>Spend budget per session</td><td>Per-user limits, kill switches and approvals on every call</td></tr>
+<tr><td class="req">R4 Separate planes</td><td>Secrets kept out of the sandbox</td><td>A PEP that only verifies, a PAP that only signs, separate admins</td></tr>
+<tr><td class="req">Identity</td><td>Per-user MCP OAuth through vaults</td><td>The authorization server, one vault per user</td></tr>
+<tr><td class="req">Audit</td><td>Session events; best-effort OTel spans</td><td>Decision log of record, SIEM, retention</td></tr>
+</table>
+
+</section>
+<section id="architecture" class="light" style="padding:72px 128px;gap:20px;align-items:center">
+<h2 style="font-size:40px;align-self:flex-start">Phase 1 architecture: who runs what</h2>
+<img src="phase1-architecture.png" alt="Phase 1 architecture. Anthropic runs the agent loop, MCP proxy with each user’s OAuth token from a per-user vault, tool confirmation, a sandbox with limited networking, and an egress proxy that injects the partner key. Cloudflare hosts the policy enforcement point: a gateway that verifies WorkOS tokens and signed policy, fails closed, checks runtime state on every call and forwards allowed calls to the MCP tool server. WorkOS issues user tokens. GitHub is the policy administration point that signs policy and pushes it with heartbeats." style="width:1418px;height:883px;object-fit:contain">
+
+</section>
+<section id="pap" class="dark">
+<p class="eyebrow">R2 and R4</p>
+<h2>How policy gets from the PAP to the PEP</h2>
+<div style="display:grid;grid-template-columns:1fr 640px;gap:56px">
+<ol class="steps">
+<li>A reviewed pull request changes the policy file. The policy workflow signs it with an Ed25519 key.</li>
+<li>The signed bundle is pushed to every gateway: live in under a second.</li>
+<li>A signed heartbeat arrives every 30 s and is valid for 90 s.</li>
+<li>The gateway checks freshness on every call and every 60 s. Stale or missing policy: every call is denied.</li>
+<li>Older versions, replayed heartbeats and unsigned commands are refused.</li>
+</ol>
+<div class="card"><h3>Who can change what</h3>
+<p><b style="color:#F2B27A">Gateway admin</b> deploys code but holds no signing key.</p>
+<p><b style="color:#8FB0FF">Policy signer</b> signs policy but has no Cloudflare token.</p>
+<p><b style="color:#F6F5F1">Gateway</b> holds only the public key, compiled into its build.</p></div>
+</div>
+
+</section>
+<section id="results" class="light">
+<p class="eyebrow">Phase 1 results</p>
+<h2>Tested live, not just in unit tests</h2>
+<div class="grid3">
+<div class="card"><p class="big">12 of 14</p><p>planned tests passed live. T10 passed locally; the live decision log (T4) wasn’t read.</p></div>
+<div class="card"><p class="big">2</p><p>gateway bugs found by live tests that unit tests missed, both fixed.</p></div>
+<div class="card"><p class="big">&lt;30 s</p><p>to recover after failing closed on a stale heartbeat.</p></div>
+</div>
+<div class="grid2" style="gap:12px 48px">
+<p>Forged tokens and forged policy: refused</p>
+<p>Another traveler’s data: denied by the gateway</p>
+<p>$742 hold: needs an approver, used once</p>
+<p>Kill switch: blocks a tool on the next call</p>
+<p>example.com from the sandbox: blocked</p>
+<p>Partner API key: injected only for its host</p>
+</div>
+
+</section>
+<section id="layers" class="light">
+<p class="eyebrow">End to end</p>
+<h2>One $742 booking, four layers of control</h2>
+<div class="row4">
+<div class="card blue fade-in"><p class="tag anth">Anthropic</p><h3>1  Claude</h3><p>Plans the hold. On its own, it also refused to fetch another user’s profile.</p></div>
+<div class="card blue fade-in d1"><p class="tag anth">Anthropic</p><h3>2  Tool permission</h3><p><b>always_ask</b> pauses the hold until the user confirms.</p></div>
+<div class="card orange fade-in d2"><p class="tag you">You bring</p><h3>3  Gateway policy</h3><p>Over the $500 threshold, the gateway answers “approval required.”</p></div>
+<div class="card orange fade-in d3"><p class="tag you">You bring</p><h3>4  Approver</h3><p>Signs in with the approver role and approves once. The retry runs: HOLD-d7c5f261.</p></div>
+</div>
+<p class="lede" style="font-size:30px">Layers 1 and 2 help, but only layers 3 and 4 are per-user controls you can audit and rely on.</p>
+
+</section>
+<section id="lessons" class="light">
+<p class="eyebrow">For the enterprise architect</p>
+<h2>What you have to solve</h2>
+<div class="grid3">
+<div class="card"><h3>One vault per user</h3><p>The gateway only sees who is calling through each user’s own vault. A shared vault collapses everyone into one identity.</p></div>
+<div class="card"><h3>Roles outside the token</h3><p>Our roles live in the signed policy. At scale, map them from your identity provider and keep changes reviewed.</p></div>
+<div class="card"><h3>Live tests in the pipeline</h3><p>Two bugs only showed against the real platform. Run governance tests live on every policy or gateway change.</p></div>
+<div class="card"><h3>A real policy service</h3><p>GitHub Actions heartbeats suit an experiment. Production needs the PAP as a highly available service.</p></div>
+<div class="card"><h3>Code can bypass policy</h3><p>Protect gateway deploys as strictly as policy: CI-only, code owners, separate orgs.</p></div>
+<div class="card"><h3>Telemetry isn’t audit</h3><p>Spans are best effort. Keep a decision log of record, a SIEM feed and a retention job.</p></div>
+</div>
+
+</section>
+<section id="verdict" class="dark">
+<p class="eyebrow">Where the evaluation stands · December 31, 2026</p>
+<h2 style="width:1550px">A strong runtime, with the governance plane yours to build</h2>
+<div class="grid3">
+<div class="card"><p class="tag anth">Strong</p><p>Loop, sandbox, agents as code, egress allowlist, secret injection and per-user MCP OAuth all worked as documented.</p></div>
+<div class="card"><p class="tag you">Bring your own</p><p>Per-user policy, signed and fail closed, runtime limits, approvals by role and an audit record, through an MCP gateway.</p></div>
+<div class="card"><p class="tag" style="color:#C3CCDD">Open questions</p><p>No zero data retention or HIPAA eligibility today. Multi-agent trust is untested until Phase 2.</p></div>
+</div>
+<p class="lede" style="font-size:30px">Next: Phase 2, multi-agent with signed handoffs or A2A.</p>
+
+</section>
+
+</body></html>

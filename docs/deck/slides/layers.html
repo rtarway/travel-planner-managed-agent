@@ -1,0 +1,12 @@
+<section id="layers" class="light">
+<p class="eyebrow">End to end</p>
+<h2>One $742 booking, four layers of control</h2>
+<div class="row4">
+<div class="card blue fade-in"><p class="tag anth">Anthropic</p><h3>1  Claude</h3><p>Plans the hold. On its own, it also refused to fetch another user’s profile.</p></div>
+<div class="card blue fade-in d1"><p class="tag anth">Anthropic</p><h3>2  Tool permission</h3><p><b>always_ask</b> pauses the hold until the user confirms.</p></div>
+<div class="card orange fade-in d2"><p class="tag you">You bring</p><h3>3  Gateway policy</h3><p>Over the $500 threshold, the gateway answers “approval required.”</p></div>
+<div class="card orange fade-in d3"><p class="tag you">You bring</p><h3>4  Approver</h3><p>Signs in with the approver role and approves once. The retry runs: HOLD-d7c5f261.</p></div>
+</div>
+<p class="lede" style="font-size:30px">Layers 1 and 2 help, but only layers 3 and 4 are per-user controls you can audit and rely on.</p>
+<aside>The model-level refusal is welcome but isn’t a control: a different prompt or model could behave differently. The gateway’s denial was tested directly.</aside>
+</section>

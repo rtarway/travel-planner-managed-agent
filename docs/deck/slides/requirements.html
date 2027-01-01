@@ -1,0 +1,11 @@
+<section id="requirements" class="dark">
+<p class="eyebrow">Phase 1</p>
+<h2>Four enterprise requirements for policy</h2>
+<div class="grid2">
+<div class="card"><p class="tag anth">R1</p><h3>Standards</h3><p>Enterprise-wide standards for MCP servers and agents, which may be guidance rather than rules.</p></div>
+<div class="card"><p class="tag anth">R2</p><h3>Structural policy</h3><p>Tool allowlists, roles and attributes, approval thresholds, egress. Changes live in under a second; the gateway checks every 60 s and fails closed if stale.</p></div>
+<div class="card"><p class="tag anth">R3</p><h3>Runtime state in the hot path</h3><p>Spend, call counts, approval verdicts and kill switches checked on every call, never cached.</p></div>
+<div class="card"><p class="tag anth">R4</p><h3>Separate planes</h3><p>The gateway admin can’t change policy: signed policy from a separate PAP, enforced by a stateless PEP.</p></div>
+</div>
+<aside>R4 is driven by recent LiteLLM vulnerabilities: a gateway that can be reconfigured by its admin is a single point of compromise. PAP = policy administration point, PEP = policy enforcement point.</aside>
+</section>
